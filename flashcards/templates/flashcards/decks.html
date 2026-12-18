@@ -55,18 +55,12 @@
         </a>{% if deck.public %} (Public){% endif %}
         <span class="right hide">
           {% if deck.card_set.all|length %}
-            {% if deck.has_session %}
-              <a href="{% url 'flashcards:study' deck.session_set.all.0 %}">
-                <button>Keep studying</button>
-              </a>
-            {% else %}
-              <a href="{% url 'flashcards:deck' deck.id %}?study=study">
-                <button>New session</button>
-              </a>&nbsp;
-              <a 
-                href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True"
-              ><button>New session (reversed cards)</button></a>&nbsp;
-            {% endif %}
+            <a href="{% url 'flashcards:deck' deck.id %}?study=study">
+              <button>New session</button>
+            </a>&nbsp;
+            <a 
+              href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True"
+            ><button>New session (reversed cards)</button></a>&nbsp;
           {% else %}
             This deck is empty.
           {% endif %}
@@ -83,18 +77,12 @@
     <div id="deck">
       <a href="{% url 'flashcards:deck' deck.id %}">{{ deck }}</a>
       <span class="right hide">
-        {% if deck.has_session %}
-          <a href="{% url 'flashcards:study' deck.session_set.all.0 %}">
-            <button>Keep studying</button>
-          </a>
-        {% else %}
-          <a href="{% url 'flashcards:deck' deck.id %}?study=study">
-            <button>New session</button>
-          </a>&nbsp;
-          <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True">
-            <button>New session (reversed cards)</button>
-          </a>
-        {% endif %}
+        <a href="{% url 'flashcards:deck' deck.id %}?study=study">
+          <button>New session</button>
+        </a>&nbsp;
+        <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True">
+          <button>New session (reversed cards)</button>
+        </a>
       </span>
     </div>
   {% empty %}
