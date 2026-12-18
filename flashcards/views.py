@@ -141,11 +141,12 @@ def deck(request, deck_id, share_link=None):
                 session = start_session_(deck_id, request.user)
             response = redirect('flashcards:study', sessionId=session)
         else:
-            response.set_cookie('owner', 'true')
             if request.GET.get('reverse', 'False') == 'True':
                 session = start_session_(deck_id, reverse=True)
             else:
                 session = start_session_(deck_id)
+            response = redirect('flashcards:study', sessionId=session)
+            response.set_cookie('owner', 'true')
         return response
     context = {'deck': deck}
     if not Card.objects.filter(deck_id=deck_id):
