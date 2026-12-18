@@ -20,6 +20,7 @@
     }
     #deck {
         width: 750px;
+        max-width: 90%;
         border-bottom: 1px solid #000;
         padding: 5px;
         margin: 0px;
@@ -29,6 +30,11 @@
     }
     #deck:hover span {
         visibility: visible;
+    }
+    @media (max-width: 768px) {
+      .hide {
+        display: none;
+      }
     }
 {% endblock %}
 

@@ -5,6 +5,7 @@
   <head>
     <title>{% block title %}{% endblock %} - ViperProjects</title>
     <link rel="icon" type="image/png" href="{% static 'images/viper_icon.png' %}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style type="text/css" nonce="{{ request.csp_nonce }}">
       @font-face {
         font-family: "TeX Gyre Termes";
@@ -64,6 +65,10 @@
       #name span {
         display: inline-block;
         vertical-align: top;
+      }
+      #logo {
+        width: 25px;
+        height: 25px;
       }
       #login-signup, #login-signup form .like-a {
         display: inline-block;
@@ -136,6 +141,20 @@
       ul {
         text-align: left;
       }
+      @media (max-width: 768px) {
+        #login-signup {
+          position: fixed;
+          bottom: 0px;
+          left: 0px;
+          width: 100vw;
+        }
+        #name {
+          margin-top: 5px;
+        }
+        #welcome {
+          display: block;
+        }
+      }
       {% block css %}{% endblock %}
     </style>
   </head>
@@ -143,22 +162,24 @@
   <body>
     <nav>
       <a id="name" href="{% url 'main:index' %}">
-        <img src="{% static 'images/viper_icon.png' %}" height="25" width="25" />
+        <img src="{% static 'images/viper_icon.png' %}" id="logo" />
         <span>ViperProjects</span>
       </a>
       <span class="right" id="login-signup">
-        {% if not user.is_authenticated %}
-          <a href="{% url 'users:login' %}">Log in</a> -
-          <a href="{% url 'users:signup' %}">Sign up</a>
-        {% else %}
-          Welcome, {{ user.username }}.
-          <a href="{% url 'users:password_change' %}">Change password</a> -
-          <a href="{% url 'users:deleteuser' %}">Delete account</a> -&nbsp;
-          <form class="inline" action="{% url 'users:logout' %}" method="post">
-          	{% csrf_token %}
-            <button class="like-a">Log out</button>
-          </form>
-        {% endif %}
+        <span class="center">
+          {% if not user.is_authenticated %}
+            <a href="{% url 'users:login' %}">Log in</a> -
+            <a href="{% url 'users:signup' %}">Sign up</a>
+          {% else %}
+            <span id="welcome">Welcome, {{ user.username }}.</span>
+            <a href="{% url 'users:password_change' %}">Change password</a> -
+            <a href="{% url 'users:deleteuser' %}">Delete account</a> -&nbsp;
+            <form class="inline" action="{% url 'users:logout' %}" method="post">
+            	{% csrf_token %}
+              <button class="like-a">Log out</button>
+            </form>
+          {% endif %}
+        </span>
       </span>
     </nav>
     <br />

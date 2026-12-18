@@ -102,7 +102,6 @@
             line-height: 2em;
       	}
       	.like-a, .like-a:hover {
-      	    background-color: #fffa;
       	    box-shadow: none;
       	    color: #00f;
       	    text-decoration: underline;
@@ -200,14 +199,14 @@
       	    box-shadow: #000 0px 0px 1em 0.3em;
       	}
       	#dropdown {
-            background-image: url({% static 'images/paper-4.html' %});
+            background-image: url({% static 'images/paper-4.jpg' %});
             display: none;
             padding: 0.5em;
             margin-top: 1em;
             border-radius: 0.5em;
       	    box-shadow: #000 0px 0px 1em 0.1em;
       	}
-      	#account-controls:hover div, #account-controls.shown div {
+      	#account-controls:hover div {
             display: block;
       	}
       	#account-controls:hover #arrow, #account-controls.shown #arrow {
@@ -222,6 +221,37 @@
             display: table;
             clear: both;
       	}
+      	#mobile-ctrl {
+        	  background-image: url({% static 'images/paper-4.jpg' %});
+        	  box-shadow: #000 0px 0px 1em 0.1em;
+        	  border-radius: 0.5em;
+        	  width: 250px;
+        	  height: 97.5vh;
+        	  position: absolute;
+        	  right: 10px;
+        	  top: 10px;
+        	  z-index: 2;
+        	  display: none;
+      	}
+      	#mobile-ctrl.shown {
+      	    display: block;
+      	}
+      	#mobile-ctrl ul {
+      	    list-style-type: none;
+      	}
+      	#mobile-ctrl div {
+      	    margin-left: 20px;
+      	    margin-top: 20px;
+      	}
+      	#mobile-ls {
+      	    position: absolute;
+      	    bottom: 20px;
+      	}
+      	#mobile-return {
+      	    border-bottom: 1px solid #000;
+      	    padding-bottom: 10px;
+      	    margin-right: 20px;
+      	}
       	@media (max-width: 768px) {
     	    #arrow-left {
             border: solid black;
@@ -233,7 +263,17 @@
             margin-bottom: 3.5px;
             margin-left: 5px;
     	    }
-    	    #links, #ls-links, #acoount-controls {
+    	    #arrow-right {
+            border: solid black;
+            border-width: 0 2px 2px 0;
+            display: inline-block;
+            padding: 3px;
+            transform: rotate(-45deg);
+            -webkit-transform: rotate(-45deg);
+            margin-top: 15px;
+            margin-right: 15px;
+    	    }
+    	    #links, #ls-links, #account-controls {
     	      display: none;
     	    }
       	}
@@ -251,16 +291,13 @@
               <span id="arrow"></span>
             </div>
             <div id="dropdown" class="center">
-              <span>{{ user.username }}</span><br />
-              <a href="{% url 'users:password_change' %}">
-                <button>Change password</button>
-              </a><br />
-              <a href="{% url 'users:deleteuser' %}">
-                <button>Remove account</button>
-              </a><br />
+              <a href="{% url 'users:password_change' %}">Change password</a>
+              <br />
+              <a href="{% url 'users:deleteuser' %}">Remove account</a>
+              <br />
               <form action="{% url 'users:logout' %}" method="post">
                 {% csrf_token %}
-                <button id="logout" name="submit">Log out</button>
+                <button id="logout" name="submit" class="like-a">Log out</button>
               </form>
             </div>
           </div>
@@ -291,40 +328,52 @@
     <div id="content">
       {% block content %}{% endblock %}
     </div>
-    {% comment %}
     <div id="mobile-ctrl" class="right">
+      <div class="clearfix" id="mobile-return">
+        <img src="{% static 'images/flashcards.png' %}" id="logo" />
+        <b>ViperCards</b>
+        <span id="arrow-right" class="right"></span>
+      </div>
       <ul>
+        {% if not user.is_authenticated %}
+          <li>
+            <a href="{% url 'flashcards:index' %}">Home</a>
+          </li>
+        {% endif %}
         <li>
-          {% block home %}
-            {% if not user.is_authenticated %}
-              <a class="nav" href="{% url 'flashcards:index' %}">Home</a>
-            {% endif %}
-          {% endblock %}
+          <a href="{% url 'flashcards:decks' %}">Decks</a>
         </li>
-        <li>
-          {% block decks %}
-            <a class="nav" href="{% url 'flashcards:decks' %}">Decks</a>
-          {% endblock %}
-        </li>
-        <li>{% block back %}{% endblock %}</li>
+      </ul>
+      <ul id="mobile-ls">
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'users:password_change' %}">Change password</a></li>
+          <li><a href="{% url 'users:deleteuser' %}">Remove account</a></li>
+          <li><form action="{% url 'users:logout' %}" method="post">
+            {% csrf_token %}
+            <button id="logout" name="submit" class="like-a">Log out</button>
+          </form></li>
+        {% else %}
+          <li><a href="{% url 'users:login' %}">Log in</a></li>
+          <li><a href="{% url 'users:signup' %}">Sign up</a></li>
+        {% endif %}
       </ul>
     </div>
-    {% endcomment %}
     <script nonce="{{ request.csp_nonce }}">
         {% block js %}{% endblock %}
-        var acctShown = false;
+        var mobileShown = false;
+        var mobileControls = document.getElementById("mobile-ctrl");
         document.querySelectorAll("a:has(button)").forEach(function(e) {
             e.tabIndex = "-1"
         });
-        document.getElementById("signed-in").addEventListener("click", () => {
-            var acctControls = document.getElementById("account-controls");
-            if (! acctShown ) {
-                acctControls.classList.add("shown");
-                acctShown = true;
-            } else {
-                acctControls.classList.remove("shown");
-                acctShown = false;
+        document.getElementById("arrow-left").addEventListener("click", () => {
+            if (! mobileShown ) {
+                mobileControls.classList.add("shown");
+                mobileShown = true;
             };
+        });
+        document.getElementById("arrow-right").addEventListener("click", () => {
+            mobileControls.classList.remove("shown");
+            mobileShown = false;
         });
         document.addEventListener("resize", function() {
             spans = document.getElementsByClassName("nav-span");
