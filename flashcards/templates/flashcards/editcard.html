@@ -1,0 +1,27 @@
+{% extends 'flashcards/form.html' %}
+
+{% block css %}
+  a.right {
+      position: relative;
+      top: -2.5em;
+  }
+  select {
+      min-width: 11em;
+  }
+{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:cards' deck.id %}">Back</a>{% endblock %}
+
+{% block form %}
+  <form action="{% url 'flashcards:editcard' deck.id card.deck_index %}" method="post" autocomplete="off" id="form">
+    {{ form.as_p }}
+    {% csrf_token %}
+    <button name="submit" id="submit">{{ submit_text }}</button>
+  </form>
+{% endblock %}
+
+{% block other %}
+  <a class="right" href="{% url 'flashcards:cards' deck.id %}">
+    <button>Cancel</button>
+  </a>
+{% endblock %}

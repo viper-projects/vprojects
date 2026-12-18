@@ -1,0 +1,10 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}Study Completed{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:decks' %}">Back</a>{% endblock %}
+
+{% block content %}
+  <h2>You've completed the study for now!</h2>
+  <a href="{% url 'flashcards:decks' %}">&laquo; Back to decks</a>
+{% endblock %}

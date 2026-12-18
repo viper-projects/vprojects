@@ -1,0 +1,25 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}Export Deck as CSV{% endblock %}
+
+{% block js %}
+  var checkbox = document.getElementById("add-anki-header");
+  checkbox.addEventListener("click", function () {
+      if (checkbox.checked) {
+          window.location.href = "{% url 'flashcards:export' deck.id %}?anki=True";
+      } else {
+          window.location.href = "{% url 'flashcards:export' deck.id %}";
+      };
+  });
+{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:deck' deck.id %}">Back</a>{% endblock %}
+
+{% block content %}
+  <h1>Export as CSV</h1>
+  <h3>Name: {{ deck }}</h3>
+  <label class="center">
+    <input type="checkbox" id="add-anki-header" {{ checked }} />Add Anki header
+  </label><br />
+  <a href="{{ data_url }}" download="{{ filename }}" class="center"><button>Download</button></a>
+{% endblock %}

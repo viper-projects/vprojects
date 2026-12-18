@@ -1,0 +1,11 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}User Settings{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:index' %}">Back</a>{% endblock %}
+
+{% block content %}
+  <h1>User settings</h1>
+  <p><a href="{% url 'users:password_change' %}">Change password</a></p>
+  <p><a href="{% url 'users:deleteuser' %}">Remove account</a></p>
+{% endblock %}

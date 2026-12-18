@@ -1,0 +1,16 @@
+{% extends 'main/base.html' %}
+
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+  <h1 class="center">Current projects</h1>
+  <p class="center project">
+    <a href="{% url 'flashcards:index' %}" class="center">
+      <img src="{% static 'images/flashcards.png' %}" width="200" height="200" class="center" />
+      <br />
+      ViperCards
+    </a>
+  </p>
+{% endblock %}

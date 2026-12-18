@@ -1,0 +1,57 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}Cards in {{ deck }}{% endblock %}
+
+{% block css %}
+  .apart {
+    max-width: 30em;
+    margin-top: 20px;
+  }
+  #search {
+    float: none;    
+  }
+{% endblock %}
+
+{% block js %}
+  var search = document.getElementById("search");
+  var cards = Array.from(document.querySelectorAll(".card"));
+  var fronts = Array.from(document.querySelectorAll(".card-front"));
+  var backs = Array.from(document.querySelectorAll(".card-back"));
+
+  search.addEventListener("input", function () {
+      for (var card of cards) {
+          var card_front = fronts[cards.indexOf(card)].innerText.toLowerCase();
+          var card_back = backs[cards.indexOf(card)].innerText.toLowerCase();
+          var query = search.value.toLowerCase();
+
+          if ( !( (card_front.includes(query)) || (card_back.includes(query)))) {
+              card.style.display = 'none';
+          } else {
+              card.style.display = 'block';
+          };
+      };
+  });
+{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:deck' deck.id %}">Back</a>{% endblock %}
+
+{% block content %}
+  <h1>Cards in {{ deck }}</h1>
+  <div class="center">
+    <input type="search" id="search" placeholder="Search cards" />
+  </div>
+  <h3>{{ number }} cards in all</h3>
+  {% if authenticated %}
+    <p><a href="{% url 'flashcards:newcard' deck.id %}"><button>Add new</button></a></p>
+  {% endif %}
+  {% for card in cards %}
+    <div class="card apart">
+      <p class="card-front"><b>Front:</b><br />{{ card.front }}</p>
+      <p class="card-back"><b>Back:</b><br />{{ card.back }}</p>
+      {% if authenticated %}
+        <a href="{% url 'flashcards:editcard' deck.id card.deck_index %}"><button>Edit card</button></a><br />
+        <a href="{% url 'flashcards:deletecard' deck.id card.deck_index %}"><button>Delete card</button></a>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block back %}{% endblock %}
+
+{% block content %}
+  <h1>Error 404 (Page Not Found)</h1>
+  <h4>Sorry, the page you requested does not exist.</h4>
+  <p><a href="{% url 'main:index' %}">&laquo; Back to home</a></p>
+{% endblock %}

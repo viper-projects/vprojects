@@ -1,0 +1,20 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <h1>{{ title }}</h1>
+  <h3>{% block subtitle %}{% endblock %}</h3>
+  <form action="{% block action %}{% endblock %}" method="post" autocomplete="off" id="form">
+    {{ form.as_p }}
+    {% csrf_token %}
+    <button name="submit" id="submit">{{ submit_text }}</button>
+  </form>
+  {% block other %}{% endblock %}
+{% endblock %}
+
+{% block js %}
+  document.getElementById("{{ focus }}").focus();
+  console.log("Focused {{ focus }}");
+  {% block script %}{% endblock %}
+{% endblock %}

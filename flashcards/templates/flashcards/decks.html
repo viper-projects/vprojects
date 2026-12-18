@@ -1,0 +1,83 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}Decks{% endblock %}
+
+{% block css %}
+    #add-new {
+        display: block;
+    }
+    button.deck {
+        font-size: 13pt;
+        min-width: fit-content;
+        width: 100%;
+    }
+    p.deck {
+        margin-bottom: 0px;
+    }
+    .ctrls {
+        display: inline-block;
+        margin: 0px 5px;
+    }
+    #deck {
+        width: 750px;
+        border-bottom: 1px solid #000;
+        padding: 5px;
+        margin: 0px;
+    }
+    .hide {
+        visibility: hidden;
+    }
+    #deck:hover span {
+        visibility: visible;
+    }
+{% endblock %}
+
+{% block decks %}<span>Decks</span>{% endblock %}
+
+{% block back %}
+    <a href="{% url 'flashcards:index' %}">Back</a>
+{% endblock back %}
+
+{% block content %}
+  <h1>Decks</h1>
+  {% if user.is_authenticated %}
+    <h2>My decks</h2>
+    {% for deck in my_decks %}
+      <div id="deck">
+        <a href="{% url 'flashcards:deck' deck.id %}">{{ deck }}</a>&nbsp;
+        <span class="right hide">
+          {% if deck.card_set.all|length %}
+            <a href="{% url 'flashcards:deck' deck.id %}?study=study"><button>Study now</button></a>&nbsp;
+            <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True"><button>Study now (reversed cards)</button></a>&nbsp;
+          {% else %}
+            This deck is empty.
+          {% endif %}
+        </span>
+      </div>
+    {% empty %}
+      <p class="center">You have not created any decks yet.</p>
+    {% endfor %}
+  {% endif %}
+  {% if user.is_authenticated %}
+    <h2>Public decks</h2>
+  {% endif %}
+  {% for deck in public_decks %}
+    <div id="deck">
+      <a href="{% url 'flashcards:deck' deck.id %}">{{ deck }}</a>
+      <span class="right hide">
+        <a href="{% url 'flashcards:deck' deck.id %}?study=study"><button>Study now</button></a>&nbsp;
+        <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True"><button>Study now (reversed cards)</button></a>
+      </span>
+    </div>
+  {% empty %}
+    {% if my_public_decks %}
+      <p class="center">No one else has made any public decks.</p>
+    {% else %}
+      <p class="center">There are no public decks at the moment.</p>
+    {% endif %}
+  {% endfor %}
+  <br />
+  {% if user.is_authenticated %}
+    <a href="{% url 'flashcards:newdeck' %}" id="add-new" class="center"><button>Add a new deck</button></a>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}Import CSV File{% endblock %}
+
+{% block js %}
+  var container = document.getElementById("container");
+  var file_input = document.getElementById("id_file");
+  var submit = document.querySelector('button[name="submit"]');
+
+  file_input.addEventListener("change", function() {
+      var p = document.createElement("p");
+      var file = file_input.files[0];
+      if ( round((file.size / 1024)) >= 2000000) {
+          var msg = document.createTextNode("File must be less than 2 MB");
+          submit.disabled = true;
+      } else {
+          var msg = document.createTextNode("Chosen file: " + file_input.files[0].name);
+      }
+      p.appendChild(msg);
+      container.prepend(p);
+      document.getElementById("choose").innerText = "Choose a different file";
+  });
+{% endblock %}
+
+{% block css %}
+  #id_file {
+      opacity: 0;
+      width: 0.1px;
+      height: 0.1px;
+      position: absolute;
+  }
+{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:newcard' deck.id %}">Back</a>{% endblock %}
+
+{% block content %}
+  <h1>Import CSV File</h1>
+  <form action="{% url 'flashcards:csv' deck.id %}" enctype="multipart/form-data" method="post">
+    {% csrf_token %}
+    <p id="container">
+      <label>
+        <span class="like-button" id="choose">Choose file</span>&nbsp;(less than 2 MB)
+        <input type="file" name="file" id="id_file" accept=".csv" />
+      </label>
+    </p>
+    <button name="submit">Submit</button>
+  </form>
+  <p>
+    {% if errors %}{{ errors }}{% endif %}
+  </p>
+{% endblock %}

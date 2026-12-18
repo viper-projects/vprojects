@@ -1,0 +1,119 @@
+{% extends 'main/form.html' %}
+
+{% block js %}
+  // Surrounding DOMContentLoaded event listener to ensure everything exists
+  window.addEventListener("DOMContentLoaded", function () {
+
+      // Declare variables
+      var submit, pwd1, pwd2, msg1, msg2, msg3, username, email, ready;
+      submit = document.getElementById("submit");
+      pwd1 = document.getElementById("id_password1");
+      pwd2 = document.getElementById("id_password2");
+      msg1 = document.getElementById("msg1");
+      msg2 = document.getElementById("msg2");
+      msg3 = document.getElementById("msg3");
+      username = document.getElementById("id_username");
+      email = document.getElementById("id_email");
+      ready = [false, false, false];
+
+      // Function to check for readiness
+      function checkReady () {
+          if (ready[0] && ready[1] && ready[2]) {
+              submit.disabled = false;
+          } else {
+              submit.disabled = true;
+          };
+      };
+
+      // Disable submit by default
+      submit.disabled = true;
+
+      // Username validator
+      username.addEventListener("blur", function () {
+          if (!username.value) {
+              msg1.innerText = "Your username can't be empty.";
+              ready[0] = false;
+          } else if (!username.value.match(/^[\w@+_.-]+$/)) {
+              msg1.innerText = "Your username contains forbidden characters.";
+              ready[0] = false;
+          } else {
+              msg1.innerText = "";
+              ready[0] = true;
+          };
+          checkReady();
+      });
+
+      // Email validator
+      email.addEventListener("blur", function () {
+          if (email.value === "") {
+              msg3.innerText = "";
+              ready[2] = true;
+          } else if (!email.value.match(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)) {
+              msg3.innerText = "Please enter a valid email address.";
+              ready[2] = false;
+          } else {
+              msg3.innerText = "";
+              ready[2] = true;
+          };
+      });
+
+      // Main password validator (fires after second password is filled out)
+      pwd2.addEventListener("blur", mainPwdValidator);
+
+      function mainPwdValidator () {
+          if (pwd1.value !== pwd2.value) {
+              msg2.innerText = "Your passwords didn't match.";
+              ready[1] = false;
+          } else if (!pwd2.value) {
+              msg2.innerText = "Your password can't be empty.";
+              ready[1] = false;
+          } else if (pwd1.value.length < 8) {
+              msg2.innerText = "Your password is too short.";
+              ready[1] = false;
+          } else if (pwd1.value.match(/^[\d]+$/)) {
+              msg2.innerText = "Your password can't be entirely numeric.";
+              ready[1] = false;
+          } else {
+              msg2.innerText = "";
+              ready[1] = true;
+          };
+          checkReady();
+      };
+
+      // Secondary password validator (checks first password field for emptiness)
+      pwd1.addEventListener("blur", function () {
+          if (!pwd1.value) {
+              msg2.innerText = "Your password can't be empty.";
+              ready[1] = false;
+          } else if ( pwd1.value.toLowerCase() === username.value.toLowerCase() ) {
+              msg2.innerText = "Your password is too similar to your other information. Try a different password.";
+              ready[1] = false;
+          } else if (pwd2.value) {
+              mainPwdValidator();
+          };
+          checkReady();
+      });
+  });
+{% endblock %}
+
+{% block css %}
+  button[disabled], button[disabled]:hover {
+      background-color: #444;
+      color: #ddd;
+  }
+  #msg1, #msg2, #msg3 {
+      color: #f00;
+  }
+{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:index' %}">Back</a>{% endblock %}
+
+{% block users %}{% endblock %}
+
+{% block action %}{% url 'users:signup' %}{% endblock %}
+
+{% block other %}
+  <p id="msg1"></p>
+  <p id="msg2"></p>
+  <p id="msg3"></p>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'main/base.html' %}
+
+{% block js %}
+  var pwd = document.getElementById("id_password");
+  document.getElementById("show-pwd").addEventListener("click", function () {
+      if ( pwd.type === "password" ) {
+          pwd.type = "text";
+      } else {
+          pwd.type = "password";
+      }
+  });
+{% endblock %}
+
+{% block title %}Log In{% endblock %}
+
+{% block users %}{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:index' %}">Back</a>{% endblock %}
+
+{% block content %}
+  <h1>Log in</h1>
+  {% if form.errors %}
+    <h4>Your username and password didn't match. Please try again.</h4>
+  {% endif %}
+  <form action="{% url 'users:login' %}" method="post" autocomplete="off">
+    {{ form.as_p }}
+    {% csrf_token %}
+    <p>
+      <label>
+        <input type="checkbox" id="show-pwd">&nbsp;Show password
+      </label>
+    </p>
+    <button name="submit">Log in</button>
+    <input type="hidden" name="next" value="{% url 'flashcards:index' %}" />
+  </form>
+{% endblock %}

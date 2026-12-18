@@ -1,0 +1,42 @@
+{% extends 'flashcards/form.html' %}
+
+{% block css %}
+    a.right {
+        position: relative;
+	      top: -2.5em;
+    }
+{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:deck' deck.id %}">Back</a>{% endblock %}
+
+{% block subtitle %}Deck: {{ deck }}{% endblock %}
+
+{% block action %}{% url 'flashcards:newcard' deck.id %}{% endblock %}
+
+{% block other %}
+  <a href="{% url 'flashcards:deck' deck.id %}" class="right"><button>Exit</button></a>
+  <a href="{% url 'flashcards:csv' deck.id %}"><button>Add cards from CSV file</button></a>
+  <p id="error-msg"></p>
+{% endblock %}
+
+{% block script %}
+  var front = document.getElementById('id_front');
+  var errorMsg = document.getElementById('error-msg');
+  var form = document.getElementById('form');
+
+  function checkCard(e) {
+      e.preventDefault();
+      fetch("{% url 'flashcards:checkcard' deck.id 'card_front' %}".replace('card_front', front.value))
+          .then(response => response.json())
+          .then(data => {
+              if ( data.unique ) {
+                  form.removeEventListener('submit', checkCard);
+                  form.requestSubmit();
+              } else {
+                  errorMsg.innerText = 'This card is not unique. Try a different value.';
+              }
+          });
+  };
+
+  form.addEventListener('submit', checkCard);
+{% endblock %}

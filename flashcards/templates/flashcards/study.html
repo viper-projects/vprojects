@@ -1,0 +1,130 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}Studying{% endblock %}
+
+{% block js %}
+    function flip(show, hide) {
+        document.getElementById(hide).className = "hidden";
+	document.getElementById(show).className = "visible";
+        document.getElementById(show).focus();
+	document.getElementById("controls").className = "shown";
+        addEventListener("keypress", function (e) {
+            switch(String.fromCharCode(e.keyCode)) {
+                case "r" || "R":
+                    console.log("r key pressed");
+                    if (!e.ctrlKey) {
+                        controls.children[0].click();
+                    };
+                    break;
+                case "f" || "F":
+                    console.log("l key pressed");
+                    controls.children[1].click();
+                    break;
+            };
+        });
+    };
+    document.getElementById("front").addEventListener("click", function(){
+        flip("back", "front");
+    });
+    document.getElementById("back").addEventListener("click", function(){
+        flip("front", "back");
+    });
+    document.getElementById("front").focus();
+{% endblock %}
+
+{% block css %}
+  .hidden {
+      display: none;
+  }
+  .visible {
+      display: initial;
+      width: fit-content;
+      margin: auto;
+  }
+  .invisible {
+      visibility: hidden;
+  }
+  .shown {
+      visibility: shown;
+  }
+  #cards {
+      display: flex;
+      justify-content: center;
+  }
+  #front, #back {
+      width: 80vw;
+      max-width: 30em;
+      max-height: 9em;
+      padding: 4em 0px;
+      margin-bottom: 2em;
+      margin-top: 1em;
+      border-radius: 2em;
+      box-shadow: #000 0px 0px 0.5em 0.3em;
+      font-size: 20pt;
+  }
+  #front:hover, #back:hover, #front:focus, #back:focus {
+      box-shadow: #000 0px 0px 1em 0.3em;
+  }
+  #range {
+      width: 100%;
+      height: 5px;
+      background-color: #ccc;
+      border: none;
+  }
+  #instructions {
+      margin-top: 5px;
+  }
+  button > p {
+      margin: auto;
+      font-size: 1em;
+  }
+{% endblock %}
+
+{% block home %}
+  {% if not user.is_authenticated %}
+    <form action="{% url 'flashcards:study' session.name %}" method="post" class="link">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="index">
+      <button class="like-a">Home</button>
+    </form>
+  {% endif %}
+{% endblock %}
+
+{% block decks %}
+  <form action="{% url 'flashcards:study' session.name %}" method="post" class="link">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="decks">
+    <button class="like-a">Decks</button>
+  </form>
+{% endblock %}
+
+{% block back %}
+  <form action="{% url 'flashcards:study' session.name %}" method="post" class="link">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="deck">
+    <button class="like-a">Back</button>
+  </form>
+{% endblock %}
+
+{% block content %}
+  <h1>Studying {{ deck.name }}</h1>
+  {% if reverse %}<h3>(Reversed cards)</h3>{% endif %}
+  <div id="cards">
+    <button id="front" class="center visible"><p>{{ card_front }}</p></button>
+    <button id="back" class="center hidden"><p>{{ card_back }}</p></button>
+  </div>
+  <div id="controls" class="center invisible">
+    <a href="{% url 'flashcards:study' session.name %}?good=True&card={{ card_number }}"><button>I remembered</button></a>
+    <a href="{% url 'flashcards:study' session.name %}?good=False&card={{ card_number }}" class="right"><button>I forgot</button></a>
+  </div>
+  <div id="progress">
+    <p class="center">{{ percent_text }}% completed</p>
+    <progress id="range" min="0" max="100" value="{{ percent }}"></progress>
+  </div>
+  <p id="instructions" class="center">Press [Space] to flip, then [R] if you remembered or [F] if you forgot.</p>
+  <p id="restart" class="right">
+    <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse={{ session.reverse }}">
+      <button>Restart</button>
+    </a>
+  </p>
+{% endblock %}

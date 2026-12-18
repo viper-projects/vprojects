@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}{% endblock %} - ViperCards</title>
+    <link rel="icon" type="image/png" href="{% static 'images/flashcards.png' %}" />
+    <style type="text/css">
+        @font-face {
+            font-family: "Scheherazade New";
+            src:
+                local(Scheherazade New),
+                url(https://fonts.gstatic.com/s/scheherazadenew/v17/4UaerFhTvxVnHDvUkUiHg8jprP4DM_dFLlQI-bKn.woff2);
+                unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+        }
+        @font-face {
+            font-family: "TeX Gyre Termes";
+            src: url({% static 'fonts/texgyretermes-regular.otf' %});
+        }
+        @font-face {
+            font-family: "TeX Gyre Termes";
+            src: url({% static 'fonts/texgyretermes-bold.otf' %});
+            font-weight: bold;
+        }
+        @font-face {
+            font-family: "TeX Gyre Termes";
+            src: url({% static 'fonts/texgyretermes-italic.otf' %});
+            font-style: italic;
+        }
+        @font-face {
+            font-family: "TeX Gyre Termes";
+            src: url({% static 'fonts/texgyretermes-bolditalic.otf' %});
+            font-weight: bold;
+            font-style: italic;
+        }
+      	* {
+      	    font-family: "Scheherezade New", "Times New Roman", "TeX Gyre Termes", serif;
+      	    background-color: #0000;
+      	}
+      	body {
+      	    background-image: url({% static 'images/paper-4.jpg' %});
+      	    background-attachment: fixed;
+      	}
+      	a, div, input, p, span, select {
+            font-size: 13pt;
+      	}
+      	#content {
+      	    width: fit-content;
+      	    max-width: 90vw;
+      	    margin: auto;
+      	}
+      	nav {
+            background-image: url({% static 'images/paper-4.jpg' %});
+      	    width: fit-content;
+      	    padding: 0.3em;
+      	    margin: auto;
+            margin-top: -0.5em;
+            position: sticky;
+            top: 0;
+      	    border-radius: 0px 0px 0.5em 0.5em;
+      	    box-shadow: #000 0px 0px 1em 0.1em;
+      	}
+      	#links > * {
+      	    margin: 0.1em 0.25em;
+      	}
+      	nav > div {
+      	    background-color: #fff5;
+      	    display: block;
+      	}
+      	nav > div > span {
+            width: fit-content;
+            margin: auto;
+      	}
+      	h1, h2, h3, h4, h5, h6 {
+      	    text-align: center;
+      	}
+      	button, .like-button {
+      	    box-shadow: #000 0px 0px 0.5em 0.1em;
+      	    border-radius: 0.5em;
+      	    border: none;
+      	    margin-bottom: 1em;
+      	    padding: 0.1em 1em;
+      	    background-color: #fff5;
+      	    cursor: pointer;
+            font-size: 11pt;
+            outline: none;
+      	}
+      	button:hover, button:focus, .like-button:hover, .like-button:focus {
+      	    box-shadow: #000 0px 0px 1em 0.1em;
+      	}
+      	.right {
+      	    float: right;
+      	}
+      	.center {
+      	    display: block;
+            width: fit-content;
+            margin: auto;
+      	}
+      	a, a:visited {
+            color: #00f;
+            line-height: 2em;
+      	}
+      	.like-a, .like-a:hover {
+      	    background-color: #fffa;
+      	    box-shadow: none;
+      	    color: #00f;
+      	    text-decoration: underline;
+      	    display: inline;
+      	    font-size: 12pt;
+      	    margin: 7.5px 0px;
+      	    border-radius: 0;
+      	    padding: 0px;
+      	}
+      	.link {
+      	    display: inline;
+      	    padding: 0px;
+      	}
+        .apart {
+            border: 1px solid #000;
+            border-radius: 0.5em;
+            padding: 0.25em 1em;
+        }
+      	input[type="text"], input[type="password"], input[type="email"], input[type="search"] {
+      	    box-shadow: #000 0px 0px 1em 0.1em;
+      	    border: none;
+      	    float: right;
+      	    margin-left: 1em;
+      	    background-color: #fff5;
+      	    outline: none;
+      	    border-radius: 0.2em;
+      	    padding: 3px;
+      	}
+        input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus, input[type="search"]:focus {
+            box-shadow: #000 0px 0px 1em 0.3em;
+        }
+        #logo {
+            max-width: 2em;
+            vertical-align: middle;
+            margin-right: 0.5em;
+        }
+        #links {
+      	    display: inline-block;
+      	    border: 1px solid #000;
+      	    border-radius: 0.5em;
+      	    padding: 0.25em;
+      	    margin-left: 0.5em;
+      	}
+      	.users {
+             display: inline;
+             margin-left: 0.5em;
+             margin-right: 0.5em;
+             line-height: 1em;
+      	}
+        #arrow {
+            border: solid black;
+            border-width: 0 2px 2px 0;
+            display: inline-block;
+            padding: 3px;
+            transform: rotate(45deg);
+            -webkit-transform: rotate(45deg);
+            margin-bottom: 3.5px;
+        }
+      	#accounts, #login-signup {
+            background-image: url({% static 'images/paper-4.jpg' %});
+      	    width: fit-content;
+      	    padding: 0.3em;
+      	    margin: auto;
+            margin-top: -0.5em;
+            position: sticky;
+            top: 0;
+            margin-right: -0.5em;
+      	    max-height: 1em;
+      	    border-radius: 0px 0px 0px 0.5em;
+      	    box-shadow: #000 0px 0px 1em 0.1em
+      	}
+      	#login-signup {
+            height: 2em;
+      	}
+      	#signed-in {
+            height: 1em;
+            width: 10em;
+            margin-left: 2em;
+            cursor: default;
+      	}
+      	#logout {
+            margin-bottom: 0.1em;
+      	}
+      	select {
+      	    box-shadow: #000 0px 0px 1em 0.1em;
+      	    border: none;
+      	    float: right;
+      	    margin-left: 1em;
+      	    background-color: #fff5;
+      	    outline: none;
+      	    border-radius: 0.2em;
+      	    cursor: pointer;
+      	}
+      	select:hover, select:focus {
+      	    box-shadow: #000 0px 0px 1em 0.3em;
+      	}
+      	#dropdown {
+            background-image: url({% static 'images/paper-4.html' %});
+            display: none;
+            padding: 0.5em;
+            margin-top: 1em;
+            border-radius: 0.5em;
+      	    box-shadow: #000 0px 0px 1em 0.1em;
+      	}
+      	#account-controls:hover div, #account-controls.shown div {
+            display: block;
+      	}
+      	#account-controls:hover #arrow, #account-controls.shown #arrow {
+      	    transform: rotate(-135deg);
+      	    margin-bottom: 0px;
+      	}
+      	.wide {
+            width: 100%;
+      	}
+      	.clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
+      	}
+      	{% block css %}{% endblock %}
+    </style>
+  </head>
+
+  <body>
+    {% block users %}
+      {% if user.is_authenticated %}
+        <div id="accounts" class="right">
+          <div id="account-controls">
+            <div id="signed-in" class="center">Welcome, {{ user.username|truncatechars:10 }}.&nbsp;<span id="arrow"></span></div>
+            <div id="dropdown" class="center">
+              <span>{{ user.username }}</span><br />
+              <a href="{% url 'users:password_change' %}"><button>Change password</button></a><br />
+              <a href="{% url 'users:deleteuser' %}"><button>Remove account</button></a><br />
+              <form action="{% url 'users:logout' %}" method="post">
+                {% csrf_token %}
+                <button id="logout" name="submit">Log out</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div id="login-signup" class="right">
+          <a href="{% url 'users:login' %}" class="users">Log in</a>
+          <a href="{% url 'users:signup' %}?from=fc" class="users">Sign up</a>
+        </div>
+      {% endif %}
+    {% endblock %}
+    <nav><div>
+      <span class="nav-span">
+          <img src="{% static 'images/flashcards.png' %}" id="logo" />
+        <b>ViperCards</b>
+      </span><span id="links" class="nav-span">
+        {% block home %}
+          {% if not user.is_authenticated %}
+            <a class="nav" href="{% url 'flashcards:index' %}">Home</a>
+          {% endif %}
+        {% endblock %}
+        {% block decks %}
+          <a class="nav" href="{% url 'flashcards:decks' %}">Decks</a>
+        {% endblock %}
+        {% block back %}{% endblock %}
+      </span>
+    </div></nav>
+    <div id="content">
+      {% block content %}{% endblock %}
+    </div>
+    <script>
+        {% block js %}{% endblock %}
+        var acctShown = false;
+        document.querySelectorAll("a:has(button)").forEach(function(e) {
+            e.tabIndex = "-1"
+        });
+        document.getElementById("signed-in").addEventListener("click", function() {
+            var acctControls = document.getElementById("account-controls");
+            if (! acctShown ) {
+                acctControls.classList.add("shown");
+                acctShown = true;
+            } else {
+                acctControls.classList.remove("shown");
+                acctShown = false;
+            };
+        });
+        document.addEventListener("resize", function() {
+            spans = document.getElementsByClassName("nav-span");
+            if (window.innerWidth <= 330) {
+                for (var span of spans) {
+                    span.style.display = "block";
+                };
+            } else {
+                for (var span of spans) {
+                    span.style.display = "inline";
+                };
+            };
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "flashcards/form.html" %}
+
+{% block js %}
+  var position = document.getElementsByTagName("p")[0];
+  var file = document.getElementById("id_file");
+  
+  var label = document.createElement("label");
+  label.setAttribute("for", "id_file");
+  var text = document.createTextNode("Upload file");
+  label.appendChild(text);
+  position.prepend(label);
+
+  file.addEventListener("change", function() {
+      label.innerText = file.files[0].name;
+  });
+{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:newcard' deck.id %}">Back</a>{% endblock %}
+
+{% block action %}{% url 'flashcards:csv' deck.id %}{% endblock %}

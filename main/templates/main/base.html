@@ -1,0 +1,171 @@
+{% load static %}
+<!doctype html>
+
+<html>
+  <head>
+    <title>{% block title %}{% endblock %} - ViperProjects</title>
+    <link rel="icon" type="image/png" href="{% static 'images/viper_icon.png' %}" />
+    <style type="text/css" nonce="{{ request.csp_nonce }}">
+      @font-face {
+        font-family: "TeX Gyre Termes";
+        src: url({% static 'fonts/texgyretermes-regular.otf' %});
+      }
+      @font-face {
+        font-family: "TeX Gyre Termes";
+        src: url({% static 'fonts/texgyretermes-bold.otf' %});
+        font-weight: bold;
+      }
+      @font-face {
+        font-family: "TeX Gyre Termes";
+        src: url({% static 'fonts/texgyretermes-italic.otf' %});
+        font-style: italic;
+      }
+      @font-face {
+        font-family: "TeX Gyre Termes";
+        src: url({% static 'fonts/texgyretermes-bolditalic.otf' %});
+        font-weight: bold;
+        font-style: italic;
+      }
+      * {
+        font-family: "Times New Roman", "TeX Gyre Termes", serif;
+        font-size: 15pt;
+      }
+      nav {
+        background-color: #245632;
+        color: #ffffff;
+      }
+      nav {
+        position: fixed;
+        width: 100%;
+        top: -0.5px;
+        right: 0.25px;
+      }
+      .right {
+        float: right;
+      }
+      .center {
+        display: block;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+      }
+      .inline {
+        display: inline;
+      }
+      #name {
+        display: inline-block;
+        padding: 5px;
+        margin-top: 10px;
+        margin-left: 10px;
+        color: #ffffff !important;
+        text-decoration: none;
+      }
+      #name span {
+        display: inline-block;
+        vertical-align: top;
+      }
+      #login-signup, #login-signup form .like-a {
+        display: inline-block;
+        background-color: #eeeeee;
+        color: #000000;
+        padding: 11px;
+      }
+      #login-signup form {
+        padding: 0;
+      }
+      h1 {
+        font-size: 30pt;
+      }
+      a, a:visited, .like-a {
+        color: #245632 !important;
+        padding: 0 !important;
+        margin: 0;
+        text-decoration: underline;
+      }
+      a:hover {
+        color: #1a3e24
+      }
+      .project {
+        display: inline-block;
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .project a {
+        text-decoration: none;
+        color: #000000;
+        font-size: 20pt;
+      }
+      .project:hover {
+        background-color: #eeeeee;
+      }
+      input[type="text"], input[type="password"], input[type="email"] {
+        float: right;
+        margin-left: 5px;
+        border: none;
+        outline: none;
+        border-bottom: 2px solid #cccccc;
+      }
+      input[type="text"]:focus, input[type="password"]:focus, input[type="email"]:focus {
+        border-bottom: 2px solid #245632;
+      }
+      form p {
+        text-align: left;
+      }
+      form button {
+        float: right;
+      }
+      .link {
+        display: inline;
+        padding: 0px;
+      }
+      .link button {
+        float: none;
+      }
+      button {
+        background-color: #245632;
+        color: #ffffff;
+        border: none;
+        border-radius: 5px;
+        padding: 5px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #2e6f40;
+      }
+      ul {
+        text-align: left;
+      }
+      {% block css %}{% endblock %}
+    </style>
+  </head>
+
+  <body>
+    <nav>
+      <a id="name" href="{% url 'main:index' %}">
+        <img src="{% static 'images/viper_icon.png' %}" height="25" width="25" />
+        <span>ViperProjects</span>
+      </a>
+      <span class="right" id="login-signup">
+        {% if not user.is_authenticated %}
+          <a href="{% url 'users:login' %}">Log in</a> -
+          <a href="{% url 'users:signup' %}">Sign up</a>
+        {% else %}
+          Welcome, {{ user.username }}.
+          <a href="{% url 'users:password_change' %}">Change password</a> -
+          <a href="{% url 'users:deleteuser' %}">Delete account</a> -&nbsp;
+          <form class="inline" action="{% url 'users:logout' %}" method="post">
+          	{% csrf_token %}
+            <button class="like-a">Log out</button>
+          </form>
+        {% endif %}
+      </span>
+    </nav>
+    <br />
+    <br />
+    <div id="content" class="center">
+      {% block content %}{% endblock %}
+    </div>
+  <script nonce="{{ request.csp_nonce }}">{% block js %}{% endblock %}</script>
+  </body>
+</html>

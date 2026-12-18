@@ -1,0 +1,9 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Internal Error{% endblock %}
+
+{% block content %}
+  <h1>Internal Error (500)</h1>
+  <h4>Sorry, there has been an internal error.</h4>
+  <p><a href="{% url 'main:index' %}">&laquo; Back to home</a></p>
+{% endblock %}

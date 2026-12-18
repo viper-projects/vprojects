@@ -1,0 +1,14 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Delete Account{% endblock %}
+
+{% block back %}<a href="{% url 'main:index' %}">Back</a>{% endblock %}
+
+{% block content %}
+  <h1>Are you sure you want to delete your account?</h1>
+  <form action="{% url 'users:deleteuser' %}" method="post" class="link">
+    {% csrf_token %}
+    <button>Yes</button>
+  </form>
+  <a href="{% url 'main:index' %}"><button>Cancel</button></a>
+{% endblock %}

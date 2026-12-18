@@ -1,0 +1,40 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}About{% endblock %}
+
+{% block css %}
+    #about {
+        width: 50em;
+    }
+    .step {
+        border: 1px solid #000;
+        border-radius: 0.5em;
+        padding: 0.25em;
+    }
+{% endblock %}
+
+{% block about %}<span>About</span>{% endblock %}
+
+{% block back %}<a href="{% url 'flashcards:index' %}">Back</a>{% endblock %}
+
+{% block content %}
+  <div id="about">
+    <h1>About ViperCards</h1>
+    <h4>ViperCards is a flashcards software designed to be easy to use. Simply make a deck, add cards, and get studying. The software includes several functionalities by which you can edit your cards after you make them or even delete decks or cards.</h4>
+    <h2>Quick guide</h2>
+    <div class="step">
+      <h3>Create a deck</h3>
+      <p>Head to the <a href="{% url 'flashcards:decks' %}">decks</a> page and click on the <button>Add new</button> button. Name your deck and click <button>Add</button>.You should be automatically redirected to the page for the deck you just created.</p>
+    </div>
+    <br />
+    <div class="step">
+      <h3>Add cards</h3>
+      <p>On the deck page, you should see an <button>Add cards</button> button. Click on it and fill in the front and the back of your card. To save your card, click <button>Save</button>. You can add as many cards as you want. To finish, click <button>Exit</button>. It will take you back to the page for the deck that you added cards to.</p>
+    </div>
+    <br />
+    <div class="step">
+      <h3>Study your deck</h3>
+      <p>Also on the deck page is a <button>Study now</button> button. Click on it to study your cards. The flashcard will flip if you click it or press [Enter] or [space]. Click <button>I remembered</button> if you remembered correctly or <button>I forgot</button> if you forgot or remembered incorrectly. If you did badly, it will show you the cards again. Keep going until you've gone through all the cards.</p>
+    </div>
+  </div>
+{% endblock %}

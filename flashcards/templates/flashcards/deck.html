@@ -1,0 +1,101 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}{{ deck.name }}{% endblock %}
+
+{% block css %}
+    .study {
+        margin: 2em auto;
+        display: block;
+        width: fit-content;
+        min-width: 100%;
+    }
+    .study > button {
+        font-size: 15pt;
+        width: 100%;
+    }
+    .wide {
+    	min-width: 8em;
+    }
+    span.flex {
+        display: flex;
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        width: 100%;
+     }
+{% endblock css %}
+
+{% block back %}
+    <a href="{% url 'flashcards:decks' %}">Back</a>
+{% endblock back %}
+
+{% block content %}
+  <h1>{{ deck }}</h1>
+  <div class="center">
+    {% if empty %}
+      <p>This deck is empty.</p>
+    {% else %}
+      <a href="{% url 'flashcards:deck' deck.id %}?study=study" class="study">
+        <button class="wide">Study now</button>
+      </a>
+      <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True" class="study">
+        <button class="wide">Study now (reversed cards)</button>
+      </a>
+    {% endif %}
+  </div>
+  <span class="flex">
+    <span class="flex">
+      {% if not empty %}
+      <a href="{% url 'flashcards:cards' deck.id %}" class="control-links"><button class="wide">Show cards</button></a>
+      {% endif %}
+      {% if authenticated %}
+      <a href="{% url 'flashcards:newcard' deck.id %}" class="control-links"><button class="wide">Add cards</button></a>
+    </span><span class="flex">
+      <a href="{% url 'flashcards:rename' deck.id %}" class="control-links"><button class="wide">Rename deck</button></a>
+      <a href="{% url 'flashcards:deletedeck' deck.id %}" class="control-links"><button class="wide">Delete deck</button></a>
+      {% endif %}
+    </span>
+    <span class="flex">
+      {% if not empty %}
+        <a href="{% url 'flashcards:export' deck.id %}"><button class="wide">Export as CSV</button></a>
+      {% endif %}
+      {% if authenticated %}
+        <form action="{% url 'flashcards:sharelink' deck.id %}" method="post">
+          {% csrf_token %}
+          <a class="control-links" id="getShareLink"><button class="wide">Get share link</button></a>
+        </form>
+      {% endif %}
+    </span>
+  </span>
+  <p id="msg" class="center">
+    {% if share_link %}Share link: vprojects.pythonanywhere.com/vc/decks/shared/{{ share_link }}{% endif %}
+  </p>
+{% endblock %}
+
+{% block js %}
+  /*
+  var getShareLink = document.getElementById('getShareLink');
+  var show = true;
+  var msg = document.getElementById('msg');
+  getShareLink.addEventListener('click', () => {
+      if ( show ) {
+          {% if deck.share_link %}
+              msg.innerText = 'Share link: {{ deck.share_link|escapejs }}';
+              getShareLink.firstChild.innerText = 'Hide link';
+              show = false;
+          {% else %}
+              fetch("{% url 'flashcards:sharelink' deck.id %}")
+              .then(response => response.json())
+              .then(data => {
+                  msg.innerText = `Share link: vprojects.pythonanywhere.com/vc/decks/shared/${data.linkTxt}`;
+                  getShareLink.firstChild.innerText = 'Hide link';
+                  show = false;
+              });
+          {% endif %}
+      } else {
+          msg.innerText = '';
+          getShareLink.firstChild.innerText = 'Get share link';
+          show = true;
+      }
+  });
+  */
+{% endblock %}

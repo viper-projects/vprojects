@@ -1,0 +1,5 @@
+{% extends 'flashcards/form.html' %}
+
+{% block back %}<a href="{% url 'flashcards:decks' %}">Back</a>{% endblock %}
+
+{% block action %}{% url 'flashcards:newdeck' %}{% endblock %}

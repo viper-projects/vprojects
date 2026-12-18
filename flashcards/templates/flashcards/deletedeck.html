@@ -1,0 +1,29 @@
+{% extends 'flashcards/base.html' %}
+
+{% block title %}Confirm Delete{% endblock %}
+
+{% block css %}
+  #delete_btns {
+      display: block;
+      width: fit-content;
+  }
+  .link button {
+      margin-top: 0.5em;
+  }
+{% endblock %}
+
+{% block back %}
+    <a href="{% url 'flashcards:deck' deck.id %}">Back</a>
+{% endblock back %}
+
+{% block content %}
+  <h1>Are you sure you want to delete this deck?</h1>
+  <h3>Name: {{ deck }}</h3>
+  <span id="delete_btns" class="center">
+    <form action="{% url 'flashcards:deletedeck' deck.id %}" method="post" class="link">
+      {% csrf_token %}
+      <button>Yes</button>
+    </form>
+    &nbsp;<a href="{% url 'flashcards:deck' deck.id %}" class="right"><button>Cancel</button></a>
+  </span>
+{% endblock %}
