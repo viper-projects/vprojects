@@ -73,7 +73,10 @@ def study_control_leave_(request, session):
                 base_url = reverse(
                     'flashcards:deck',
                     kwargs={'deck_id': session.session_deck.id}
-                ) + '?study=study&reverse={request.POST.get("reverse", "false")}'
+                ) + '?study=study'
+                if request.POST.get('reverse') == 'True':
+                    base_url += '&reverse=True'
+                return redirect(base_url)
             case 'none': pass
             case _:
                 return redirect(f'flashcards:{nxt}')
