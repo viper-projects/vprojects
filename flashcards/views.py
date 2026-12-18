@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from .models import Deck, Card, Session
 from users.models import CustomUser
 from secrets import choice
@@ -61,11 +62,21 @@ def study_control_repeat_(session):
 def study_control_leave_(request, session):
     if request.method == 'POST':
         session.delete()
-        next = request.POST.get('next', 'none')
-        if next == 'deck':
-            return redirect('flashcards:deck', deck_id=session.session_deck.id)
-        elif next != 'none':
-            return redirect(f'flashcards:{next}')
+        nxt = request.POST.get('next', 'none')
+        match nxt:
+            case 'deck':
+                return redirect(
+                    'flashcards:deck', 
+                    deck_id=session.session_deck.id
+                )
+            case 'study':
+                base_url = reverse(
+                    'flashcards:deck',
+                    kwargs={'deck_id': session.session_deck.id}
+                ) + '?study=study&reverse={request.POST.get("reverse", "false")}'
+            case 'none': pass
+            case _:
+                return redirect(f'flashcards:{nxt}')
 
 def study_control_finish_(request, session):
     if len(session.cards) == 0:

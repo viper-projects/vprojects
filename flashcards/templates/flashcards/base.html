@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}{% endblock %} - ViperCards</title>
     <link rel="icon" type="image/png" href="{% static 'images/flashcards.png' %}" />
-    <style type="text/css">
+    <style type="text/css" nonce="{{ request.csp_nonce }}">
         @font-face {
             font-family: "Scheherazade New";
             src:
@@ -222,6 +222,20 @@
             display: table;
             clear: both;
       	}
+      	@media (max-width: 768px) {
+    	    #arrow-left {
+            border: solid black;
+            border-width: 0 2px 2px 0;
+            display: inline-block;
+            padding: 3px;
+            transform: rotate(135deg);
+            -webkit-transform: rotate(135deg);
+            margin-bottom: 3.5px;
+    	    }
+    	    #links, #login-signup, #accounts {
+    	      display: none;
+    	    }
+      	}
       	{% block css %}{% endblock %}
     </style>
   </head>
@@ -231,11 +245,18 @@
       {% if user.is_authenticated %}
         <div id="accounts" class="right">
           <div id="account-controls">
-            <div id="signed-in" class="center">Welcome, {{ user.username|truncatechars:10 }}.&nbsp;<span id="arrow"></span></div>
+            <div id="signed-in" class="center">
+              Welcome, {{ user.username|truncatechars:10 }}.&nbsp;
+              <span id="arrow"></span>
+            </div>
             <div id="dropdown" class="center">
               <span>{{ user.username }}</span><br />
-              <a href="{% url 'users:password_change' %}"><button>Change password</button></a><br />
-              <a href="{% url 'users:deleteuser' %}"><button>Remove account</button></a><br />
+              <a href="{% url 'users:password_change' %}">
+                <button>Change password</button>
+              </a><br />
+              <a href="{% url 'users:deleteuser' %}">
+                <button>Remove account</button>
+              </a><br />
               <form action="{% url 'users:logout' %}" method="post">
                 {% csrf_token %}
                 <button id="logout" name="submit">Log out</button>
@@ -252,8 +273,9 @@
     {% endblock %}
     <nav><div>
       <span class="nav-span">
-          <img src="{% static 'images/flashcards.png' %}" id="logo" />
+        <img src="{% static 'images/flashcards.png' %}" id="logo" />
         <b>ViperCards</b>
+        <span id="arrow-left"></span>
       </span><span id="links" class="nav-span">
         {% block home %}
           {% if not user.is_authenticated %}
@@ -269,13 +291,13 @@
     <div id="content">
       {% block content %}{% endblock %}
     </div>
-    <script>
+    <script nonce="{{ request.csp_nonce }}">
         {% block js %}{% endblock %}
         var acctShown = false;
         document.querySelectorAll("a:has(button)").forEach(function(e) {
             e.tabIndex = "-1"
         });
-        document.getElementById("signed-in").addEventListener("click", function() {
+        document.getElementById("signed-in").addEventListener("click", () => {
             var acctControls = document.getElementById("account-controls");
             if (! acctShown ) {
                 acctControls.classList.add("shown");

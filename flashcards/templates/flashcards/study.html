@@ -123,8 +123,11 @@
   </div>
   <p id="instructions" class="center">Press [Space] to flip, then [R] if you remembered or [F] if you forgot.</p>
   <p id="restart" class="right">
-    <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse={{ session.reverse }}">
+    <form action="{% url 'flashcards:study' session.name %}" method="post" class="right">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="study" />
+      <input type="hidden" name="reverse" value="{{ reverse }}" />
       <button>Restart</button>
-    </a>
+    </form>
   </p>
 {% endblock %}
