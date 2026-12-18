@@ -118,10 +118,15 @@ def decks(request):
     for deck in all_decks:
         if request.user == deck.owner:
             my_decks.append(deck)
-        if deck.public and len(deck.card_set.all()):
+        if deck.public:
             if request.user == deck.owner: my_public_decks = True
             else: public_decks.append(deck)
-    context = {'my_decks': my_decks, 'public_decks': public_decks, 'my_public_decks': my_public_decks}
+    print(all_decks, public_decks, my_public_decks)
+    context = {
+        'my_decks': my_decks, 
+        'public_decks': public_decks, 
+        'my_public_decks': my_public_decks,
+    }
     return render(request, 'flashcards/decks.html', context)
 
 def deck(request, deck_id, share_link=None):

@@ -87,6 +87,8 @@
   {% endfor %}
   <br />
   {% if user.is_authenticated %}
-    <a href="{% url 'flashcards:newdeck' %}" id="add-new" class="center"><button>Add a new deck</button></a>
+    <a href="{% url 'flashcards:newdeck' %}" id="add-new" class="center">
+      <button>Add a new deck</button>
+    </a>
   {% endif %}
 {% endblock %}

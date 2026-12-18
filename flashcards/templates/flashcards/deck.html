@@ -30,6 +30,7 @@
 
 {% block content %}
   <h1>{{ deck }}</h1>
+  {% if not authenticated %}<h3>by {{ deck.owner }}<h3>{% endif %}
   <div class="center">
     {% if empty %}
       <p>This deck is empty.</p>
@@ -45,23 +46,35 @@
   <span class="flex">
     <span class="flex">
       {% if not empty %}
-      <a href="{% url 'flashcards:cards' deck.id %}" class="control-links"><button class="wide">Show cards</button></a>
+      <a href="{% url 'flashcards:cards' deck.id %}" class="control-links">
+        <button class="wide">Show cards</button>
+      </a>
       {% endif %}
       {% if authenticated %}
-      <a href="{% url 'flashcards:newcard' deck.id %}" class="control-links"><button class="wide">Add cards</button></a>
+      <a href="{% url 'flashcards:newcard' deck.id %}" class="control-links">
+        <button class="wide">Add cards</button>
+      </a>
     </span><span class="flex">
-      <a href="{% url 'flashcards:rename' deck.id %}" class="control-links"><button class="wide">Rename deck</button></a>
-      <a href="{% url 'flashcards:deletedeck' deck.id %}" class="control-links"><button class="wide">Delete deck</button></a>
+      <a href="{% url 'flashcards:rename' deck.id %}" class="control-links">
+        <button class="wide">Rename deck</button>
+      </a>
+      <a href="{% url 'flashcards:deletedeck' deck.id %}" class="control-links">
+        <button class="wide">Delete deck</button>
+      </a>
       {% endif %}
     </span>
     <span class="flex">
       {% if not empty %}
-        <a href="{% url 'flashcards:export' deck.id %}"><button class="wide">Export as CSV</button></a>
+        <a href="{% url 'flashcards:export' deck.id %}">
+          <button class="wide">Export as CSV</button>
+        </a>
       {% endif %}
       {% if authenticated %}
         <form action="{% url 'flashcards:sharelink' deck.id %}" method="post">
           {% csrf_token %}
-          <a class="control-links" id="getShareLink"><button class="wide">Get share link</button></a>
+          <a class="control-links" id="getShareLink">
+            <button class="wide">Get share link</button>
+          </a>
         </form>
       {% endif %}
     </span>
