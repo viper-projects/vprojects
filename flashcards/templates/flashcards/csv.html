@@ -10,7 +10,7 @@
   file_input.addEventListener("change", function() {
       var p = document.createElement("p");
       var file = file_input.files[0];
-      if ( round((file.size / 1024)) >= 2000000) {
+      if ( Math.round((file.size / 1024)) >= 2000000) {
           var msg = document.createTextNode("File must be less than 2 MB");
           submit.disabled = true;
       } else {

@@ -419,13 +419,13 @@ def get_share_link(request, deck_id):
         return redirect('flashcards:deck', deck_id=deck_id)
 
 @login_required
-def check_card_front(request, deck_id, card_front):
-    deck = get_object_or_404(Deck, id=deck_id)
+def check_card_front(request, deck_id):
+    deck = Deck.objects.get(id=deck_id)
     check_obj_owner_(request, deck)
     unique = True
-    for card in deck.card_set.all():
-        if card.front == card_front:
-            unique = False
+    card_front = request.GET['f']
+    if Card.objects.filter(deck_id=deck_id, front=card_front).exists():
+         unique = False
     return JsonResponse({
         'unique': unique
     })

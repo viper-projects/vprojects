@@ -6,7 +6,12 @@
   <h1>{{ title }}</h1>
   <h3>{% block subtitle %}{% endblock %}</h3>
   {% block form %}
-    <form action="{% block action %}{% endblock %}" method="post" autocomplete="off" id="form">
+    <form 
+      action="{% block action %}{% endblock %}" 
+      method="post" 
+      autocomplete="off" 
+      id="form"
+    >
       {{ form.as_p }}
       {% csrf_token %}
       <button name="submit" id="submit">{{ submit_text }}</button>
@@ -17,6 +22,5 @@
 
 {% block js %}
   document.getElementById("{{ focus }}").focus();
-  console.log("Focused {{ focus }}");
   {% block script %}{% endblock %}
 {% endblock %}
