@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from .models import Deck, Card, Session
 from users.models import CustomUser
+from .tools import random_seq_
 from secrets import choice
 from .forms import DeckForm, CardForm, CSVForm, SessionForm, StudyForm
 from django.http import JsonResponse
@@ -11,13 +12,6 @@ from io import StringIO
 import base64, csv
 
 # Create your views here.
-
-def random_seq_(length=16):
-    chars = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z']
-    random_seq = []
-    for i in range(length):
-        random_seq.append(choice(chars))
-    return ''.join(random_seq)
 
 def start_session_(deck_id, request, user=None, reverse=False):
     cards = []
@@ -123,7 +117,7 @@ def decks(request):
     for deck in all_decks:
         if request.user == deck.owner:
             my_decks.append(deck)
-        if deck.public:
+        if deck.status == 'PB':
             if request.user == deck.owner: my_public_decks = True
             else: public_decks.append(deck)
     context = {
@@ -133,45 +127,41 @@ def decks(request):
     }
     return render(request, 'flashcards/decks.html', context)
 
-def deck(request, deck_id, share_link=None):
+def deck(request, deck_id):
     deck = get_object_or_404(Deck, id=deck_id)
+    return redirect('flashcards:deck', deck.link)
+    
+def deck_link(request, link):
+    deck = get_object_or_404(Deck, link=link)
     user = request.user
-    if not deck.public and not get_permissions_(request, deck):
+    if deck.status not in ('PB', 'AL') and not get_permissions_(request, deck):
         raise PermissionDenied
     context = {'deck': deck}
-    if not Card.objects.filter(deck_id=deck_id):
+    if not Card.objects.filter(deck_id=deck.id):
         context['empty'] = True
     if isinstance(user, CustomUser):
         try:
             session = Session.objects.get(
-                session_deck_id=deck_id, 
+                session_deck_id=deck.id, 
                 owner_id=user.id
             )
         except Session.DoesNotExist: pass
         else:
             context['resume'] = session.name
     else:
-        if session_id := request.COOKIES.get(f'session_{deck_id}', None):
+        if session_id := request.COOKIES.get(f'session_{deck.id}', None):
             if Session.objects.filter(name=session_id).exists():
                 context['resume'] = session_id
-    if share_link: context['share_link'] = share_link
     context['authenticated'] = get_permissions_(request, deck)
     return render(request, 'flashcards/deck.html', context)
 
-def shared_deck(request, link):
-    deck = get_object_or_404(Deck, share_link=link);
-    context = {'deck': deck}
-    if not Card.objects.filter(deck_id=deck.id):
-        context['empty'] = True
-    context['authenticated'] = get_permissions_(request, deck)
-    return render(request, 'flashcards/deck.html', context)
-
-def cards(request, deck_id):
-    cards = Card.objects.filter(deck_id=deck_id)
+def cards(request, link):
+    deck = get_object_or_404(Deck, link=link)
+    cards = deck.card_set.all()
     number = len(cards)
     if number == 0:
-        return redirect('flashcards:deck', deck_id=deck_id)
-    deck = get_object_or_404(Deck, id=deck_id)
+        return redirect('flashcards:deck', deck.link)
+    deck = get_object_or_404(Deck, id=deck.id)
     context = {
         'deck': deck,
         'cards': cards,
@@ -180,9 +170,9 @@ def cards(request, deck_id):
     context['authenticated'] = get_permissions_(request, deck)
     return render(request, 'flashcards/cards.html', context)
 
-def export(request, deck_id):
-    deck = get_object_or_404(Deck, id=deck_id)
-    if not deck.public: check_obj_owner_(request, deck)
+def export(request, link):
+    deck = get_object_or_404(Deck, link=link)
+    if deck.status != 'PB': check_obj_owner_(request, deck)
     filename = '_'.join(deck.name.lower().split())
     context = {'deck': deck, 'filename': filename, 'checked': ''}
     if request.GET.get('anki'):
@@ -230,20 +220,20 @@ def new_session(request, deck_id):
         if form.is_valid():
             reverse = form.cleaned_data['reverse']
             if isinstance(request.user, CustomUser):
-                if reverse == 'true':
+                if reverse == 'True':
                     session = start_session_(deck_id, request, request.user, True)
                 else:
                     session = start_session_(deck_id, request, request.user)
                 response = redirect('flashcards:study', sessionId=session)
             else:
-                if reverse == 'true':
+                if reverse == 'True':
                     session = start_session_(deck_id, request, reverse=True)
                 else:
                     session = start_session_(deck_id, request)
                 response = redirect('flashcards:study', sessionId=session)
                 response.set_cookie(f'session_{deck_id}', session)
             return response
-    return redirect('flashcards:deck', deck_id=deck_id)
+    return redirect('flashcards:deck', deck.link)
 
 def study_card(request, sessionId):
     session = get_object_or_404(Session, name=sessionId)
@@ -269,7 +259,7 @@ def newdeck(request):
             new_deck = form.save(commit=False)
             new_deck.owner = request.user
             new_deck.save()
-        return redirect('flashcards:deck', deck_id=new_deck.id)
+        return redirect('flashcards:deck', new_deck.link)
     context = {
         'form': form, 
         'submit_text': 'Add', 
@@ -329,7 +319,7 @@ def upload_csv(request, deck_id):
                     else:
                         errors = 'Invalid rows'
                 if not errors:
-                    return redirect('flashcards:deck', deck_id=deck_id)
+                    return redirect('flashcards:deck', deck.link)
             else: errors = 'Incorrect file type'
         else: errors = 'File too large'
     context = {'form': form, 'deck': deck, 'errors': errors}
@@ -345,7 +335,7 @@ def rename(request, deck_id):
         form = DeckForm(instance=deck, data=request.POST)
         if form.is_valid():
             form.save()
-        return redirect('flashcards:deck', deck_id=deck_id)
+        return redirect('flashcards:deck', deck.link)
     context = {
         'form': form, 
         'deck': deck, 
@@ -404,21 +394,9 @@ def deletecard(request, deck_id, deck_index):
         if deck.card_set.count() > 0:
             return redirect('flashcards:cards', deck_id=deck.id)
         else:
-            return redirect('flashcards:deck', deck_id=deck_id)
+            return redirect('flashcards:deck', deck.link)
     context = {'card': card, 'deck': deck}
     return render(request, 'flashcards/deletecard.html', context)
-
-@login_required
-def get_share_link(request, deck_id):
-    deck = get_object_or_404(Deck, id=deck_id)
-    check_obj_owner_(request, deck)
-    if request.method == 'POST':
-        link_txt = random_seq_()
-        deck.share_link = link_txt
-        deck.save()
-        return redirect('flashcards:share', deck_id=deck_id, share_link=link_txt)
-    else:
-        return redirect('flashcards:deck', deck_id=deck_id)
 
 @login_required
 def check_card_front(request, deck_id):

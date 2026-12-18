@@ -1,6 +1,6 @@
 {% extends 'flashcards/form.html' %}
 
-{% block back %}<a href="{% url 'flashcards:deck' deck.id %}">Back</a>{% endblock %}
+{% block back %}<a href="{% url 'flashcards:deck' deck.link %}">Back</a>{% endblock %}
 
 {% block subtitle %}Current name: {{ deck }}{% endblock %}
 

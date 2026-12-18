@@ -11,21 +11,21 @@ urlpatterns = [
     # Decks page
     path('decks/', views.decks, name='decks'),
     
+    # Path for a single deck (redirect, old)
+    path('decks/<int:deck_id>/', views.deck, name='deck_old'),
+
     # Page for a single deck
-    path('decks/<int:deck_id>/', views.deck, name='deck'),
+    path('d/<str:link>/', views.deck_link, name='deck'),
 
     # Page for a single deck, with share link
     path(
         'decks/<int:deck_id>/share/<str:share_link>/', 
         views.deck, 
         name='share'
-    ),
-
-    # Page for a shared deck
-    path('decks/shared/<str:link>/', views.shared_deck, name='shared'),
+    ),  
     
     # Page to show all the cards for a deck
-    path('decks/<int:deck_id>/cards/', views.cards, name='cards'),
+    path('decks/<str:link>/cards/', views.cards, name='cards'),
 
     # Path to start a new session
     path(
@@ -37,11 +37,11 @@ urlpatterns = [
     # Page to study a deck
     path('study/<str:sessionId>/', views.study, name='study'),
 
-    # Path to process the results pf studying one card
+    # Path to process the results of studying one card
     path('study/<str:sessionId>/process/', views.study_card, name='process'),
     
     # Page to download a deck as CSV
-    path('decks/<int:deck_id>/export/', views.export, name='export'),
+    path('decks/<str:link>/export/', views.export, name='export'),
     
     # Page to add a new deck
     path('decks/new/', views.newdeck, name='newdeck'),
@@ -78,7 +78,4 @@ urlpatterns = [
         views.check_card_front, 
         name='checkcard'
     ),
-
-    # API: Get a random string to share a deck
-    path('api/share/<int:deck_id>/', views.get_share_link, name='sharelink'),
 ]

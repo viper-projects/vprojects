@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block back %}
-  <a href="{% url 'flashcards:deck' deck.id %}">Back</a>
+  <a href="{% url 'flashcards:deck' deck.link %}">Back</a>
 {% endblock %}
 
 {% block subtitle %}Deck: {{ deck }}{% endblock %}
@@ -16,7 +16,7 @@
 {% block action %}{% url 'flashcards:newcard' deck.id %}{% endblock %}
 
 {% block other %}
-  <a href="{% url 'flashcards:deck' deck.id %}" class="right">
+  <a href="{% url 'flashcards:deck' deck.link %}" class="right">
     <button>Exit</button>
   </a>
   <a href="{% url 'flashcards:csv' deck.id %}">

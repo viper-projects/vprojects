@@ -1,11 +1,16 @@
 from django.db import models
 from users.models import CustomUser
+from .tools import random_seq_
 
 class Deck(models.Model):
     name = models.CharField(max_length=200)
     owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
-    public = models.BooleanField()
-    share_link = models.CharField(max_length=16, blank=True, null=True)
+    link = models.CharField(max_length=16, default=random_seq_())
+    status = models.CharField(max_length=2, null=True, blank=True, choices={
+        'PR': 'Private',
+        'AL': 'Anyone with link',
+        'PB': 'Public',
+    }, default='PR')
 
     def __str__(self):
         if len(self.name) <= 35:

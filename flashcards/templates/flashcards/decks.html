@@ -70,7 +70,7 @@
     <h2>My decks</h2>
     {% for deck in my_decks %}
       <div id="deck">
-        <a href="{% url 'flashcards:deck' deck.id %}" class="deck-link">
+        <a href="{% url 'flashcards:deck' deck.link %}" class="deck-link">
           {{ deck }}
         </a>{% if deck.public %} (Public){% endif %}
         <span class="right hide study-links">

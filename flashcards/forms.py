@@ -6,8 +6,8 @@ from django.contrib.auth.models import User
 class DeckForm(forms.ModelForm):
     class Meta:
         model = Deck
-        fields = ['name', 'public']
-        labels = {'public': 'Make public'}
+        fields = ['name', 'status']
+        labels = {'status': 'Share status'}
 
 class CardForm(forms.ModelForm):
     class Meta:

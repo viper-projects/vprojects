@@ -13,7 +13,7 @@
   });
 {% endblock %}
 
-{% block back %}<a href="{% url 'flashcards:deck' deck.id %}">Back</a>{% endblock %}
+{% block back %}<a href="{% url 'flashcards:deck' deck.link %}">Back</a>{% endblock %}
 
 {% block content %}
   <h1>Export as CSV</h1>
