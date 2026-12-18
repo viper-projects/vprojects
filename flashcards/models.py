@@ -29,6 +29,8 @@ class Session(models.Model):
     session_deck = models.ForeignKey(Deck, on_delete=models.CASCADE)
     reverse = models.BooleanField()
     cards = models.JSONField(blank=True)
+    completed = models.JSONField(blank=True)
+    deck_length = models.IntegerField()
     last_index = models.IntegerField(null=True, blank=True)
     last_card = models.JSONField(null=True, blank=True)
     last_good = models.BooleanField(null=True, blank=True)

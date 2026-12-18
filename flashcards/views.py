@@ -30,6 +30,8 @@ def start_session_(deck_id, user=None, reverse=False):
         name=session_id,
         session_deck=deck,
         cards=cards,
+        deck_length=len(cards),
+        completed=[],
         reverse=reverse
     )
     new_session.save()
@@ -46,11 +48,14 @@ def get_permissions_(request, deck):
 def study_control_repeat_(session):
     used_card = session.last_card
     good = session.last_good
+    if not session.deck_length: session.deck_length = len(session.cards)
     if good == True:
         session.cards.remove(used_card)
+        session.completed.append(used_card)
     elif good == False:
         for i in range(0, 3):
             session.cards.append(used_card)
+        session.deck_length += 3
     session.save()
 
 def study_control_leave_(request, session):
@@ -69,7 +74,7 @@ def study_control_finish_(request, session):
 
 def study_choose_card_(session):
     used_card = session.last_card
-    if all(c == session.cards[0] for c in session.cards):
+    if not all(c == session.cards[0] for c in session.cards):
         available = [c for c in session.cards if c != used_card]
     else: available = session.cards
     card = choice(available)
@@ -77,8 +82,8 @@ def study_choose_card_(session):
     return card, card_number
 
 def study_get_percent_(session):
-    numcards = len(Card.objects.filter(deck=session.session_deck))
-    percent = round((numcards - len(session.cards)) / numcards * 100, 1)
+    completed_len = len(session.completed)
+    percent = round((completed_len / session.deck_length) * 100, 1)
     return int(percent) if percent == int(percent) else percent
 
 def sanitize_(value):
@@ -121,7 +126,6 @@ def decks(request):
         if deck.public:
             if request.user == deck.owner: my_public_decks = True
             else: public_decks.append(deck)
-    print(all_decks, public_decks, my_public_decks)
     context = {
         'my_decks': my_decks, 
         'public_decks': public_decks, 
