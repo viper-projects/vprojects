@@ -305,7 +305,7 @@ def upload_csv(request, deck_id):
                                 deck=deck,
                                 deck_index=(len(deck.card_set.all()) + 1)
                             )
-                            new_card.save()
+                            if new_card: new_card.save()
                     else:
                         errors = 'Invalid rows'
                 if not errors:
