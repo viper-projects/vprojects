@@ -6,13 +6,12 @@ class Deck(models.Model):
     owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
     public = models.BooleanField()
     share_link = models.CharField(max_length=16, blank=True, null=True)
-    has_session = models.BooleanField()
 
     def __str__(self):
-        if len(self.name) <= 50:
+        if len(self.name) <= 35:
             return self.name
         else:
-            return f"{self.name[:25]}..."
+            return f"{self.name[:35]}..."
 
 class Card(models.Model):
     front = models.CharField(max_length=200)
