@@ -114,7 +114,7 @@ def index(request):
     return render(request, 'flashcards/index.html')
 
 def decks(request):
-    all_decks = Deck.objects.order_by('name')
+    all_decks = Deck.objects.order_by('-id')
     my_decks = []
     public_decks = []
     my_public_decks = False

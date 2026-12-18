@@ -5,20 +5,20 @@
 {% block js %}
     function flip(show, hide) {
         document.getElementById(hide).className = "hidden";
-	document.getElementById(show).className = "visible";
+      	document.getElementById(show).className = "visible";
         document.getElementById(show).focus();
-	document.getElementById("controls").className = "shown";
+	      document.getElementById("controls").className = "shown";
         addEventListener("keypress", function (e) {
             switch(String.fromCharCode(e.keyCode)) {
                 case "r" || "R":
                     console.log("r key pressed");
                     if (!e.ctrlKey) {
-                        controls.children[0].click();
+                        controls.children[0].requestSubmit();
                     };
                     break;
                 case "f" || "F":
                     console.log("l key pressed");
-                    controls.children[1].click();
+                    controls.children[1].requestSubmit();
                     break;
             };
         });
