@@ -42,6 +42,8 @@ def start_session_(deck_id, request, user=None, reverse=False):
         name = request.COOKIES.get('session', None)
         if name: Session.objects.get(name=name).delete()
     new_session.save()
+    deck.has_session = True
+    deck.save()
     return new_session.name
 
 def check_obj_owner_(request, obj):

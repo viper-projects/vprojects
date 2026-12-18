@@ -55,12 +55,18 @@
         </a>{% if deck.public %} (Public){% endif %}
         <span class="right hide">
           {% if deck.card_set.all|length %}
-            <a href="{% url 'flashcards:deck' deck.id %}?study=study">
-              <button>Study now</button>
-            </a>&nbsp;
-            <a 
-              href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True"
-            ><button>Study now (reversed cards)</button></a>&nbsp;
+            {% if deck.has_session %}
+              <a href="{% url 'flashcards:study' deck.session_set.all.0 %}">
+                <button>Keep studying</button>
+              </a>
+            {% else %}
+              <a href="{% url 'flashcards:deck' deck.id %}?study=study">
+                <button>New session</button>
+              </a>&nbsp;
+              <a 
+                href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True"
+              ><button>New session (reversed cards)</button></a>&nbsp;
+            {% endif %}
           {% else %}
             This deck is empty.
           {% endif %}
@@ -77,11 +83,18 @@
     <div id="deck">
       <a href="{% url 'flashcards:deck' deck.id %}">{{ deck }}</a>
       <span class="right hide">
-        <a href="{% url 'flashcards:deck' deck.id %}?study=study">
-          <button>Study now</button></a>&nbsp;
-        <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True">
-          <button>Study now (reversed cards)</button>
-        </a>
+        {% if deck.has_session %}
+          <a href="{% url 'flashcards:study' deck.session_set.all.0 %}">
+            <button>Keep studying</button>
+          </a>
+        {% else %}
+          <a href="{% url 'flashcards:deck' deck.id %}?study=study">
+            <button>New session</button>
+          </a>&nbsp;
+          <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True">
+            <button>New session (reversed cards)</button>
+          </a>
+        {% endif %}
       </span>
     </div>
   {% empty %}
