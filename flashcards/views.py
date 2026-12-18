@@ -19,7 +19,7 @@ def random_seq_(length=16):
         random_seq.append(choice(chars))
     return ''.join(random_seq)
 
-def start_session_(deck_id, user=None, reverse=False):
+def start_session_(deck_id, request, user=None, reverse=False):
     cards = []
     session_id = random_seq_()
     deck = get_object_or_404(Deck, id=deck_id)
@@ -35,6 +35,12 @@ def start_session_(deck_id, user=None, reverse=False):
         completed=[],
         reverse=reverse
     )
+    if user:
+        for session in Session.objects.filter(owner_id=user.id):
+            session.delete()
+    else:
+        name = request.COOKIES.get('session', None)
+        if name: Session.objects.get(name=name).delete()
     new_session.save()
     return new_session.name
 
@@ -50,7 +56,7 @@ def study_control_repeat_(session):
     used_card = session.last_card
     good = session.last_good
     if not session.deck_length: session.deck_length = len(session.cards)
-    if good == True:
+    if good == True and used_card in session.cards:
         session.cards.remove(used_card)
         session.completed.append(used_card)
     elif good == False:
@@ -58,28 +64,6 @@ def study_control_repeat_(session):
             session.cards.append(used_card)
         session.deck_length += 3
     session.save()
-
-def study_control_leave_(request, session):
-    if request.method == 'POST':
-        session.delete()
-        nxt = request.POST.get('next', 'none')
-        match nxt:
-            case 'deck':
-                return redirect(
-                    'flashcards:deck', 
-                    deck_id=session.session_deck.id
-                )
-            case 'study':
-                base_url = reverse(
-                    'flashcards:deck',
-                    kwargs={'deck_id': session.session_deck.id}
-                ) + '?study=study'
-                if request.POST.get('reverse') == 'True':
-                    base_url += '&reverse=True'
-                return redirect(base_url)
-            case 'none': pass
-            case _:
-                return redirect(f'flashcards:{nxt}')
 
 def study_control_finish_(request, session):
     if len(session.cards) == 0:
@@ -149,26 +133,41 @@ def decks(request):
 
 def deck(request, deck_id, share_link=None):
     deck = get_object_or_404(Deck, id=deck_id)
+    user = request.user
     if not deck.public and not get_permissions_(request, deck):
         raise PermissionDenied
     if request.GET.get('study', 'none') == 'study':
         if isinstance(request.user, CustomUser):
             if request.GET.get('reverse', 'False') == 'True':
-                session = start_session_(deck_id, request.user, True)
+                session = start_session_(deck_id, request, request.user, True)
             else:
-                session = start_session_(deck_id, request.user)
+                session = start_session_(deck_id, request, request.user)
             response = redirect('flashcards:study', sessionId=session)
         else:
             if request.GET.get('reverse', 'False') == 'True':
-                session = start_session_(deck_id, reverse=True)
+                session = start_session_(deck_id, request, reverse=True)
             else:
-                session = start_session_(deck_id)
+                session = start_session_(deck_id, request)
             response = redirect('flashcards:study', sessionId=session)
-            response.set_cookie('owner', 'true')
+            response.set_cookie('session', session)
         return response
     context = {'deck': deck}
     if not Card.objects.filter(deck_id=deck_id):
         context['empty'] = True
+    if isinstance(user, CustomUser):
+        try:
+            session = Session.objects.get(
+                session_deck_id=deck_id, 
+                owner_id=user.id
+            )
+        except Session.DoesNotExist: pass
+        else:
+            context['resume'] = session.name
+    else:
+        print(request.COOKIES)
+        if session_id := request.COOKIES.get('session', None):
+            if Session.objects.filter(name=session_id).exists():
+                context['resume'] = session_id
     if share_link: context['share_link'] = share_link
     context['authenticated'] = get_permissions_(request, deck)
     return render(request, 'flashcards/deck.html', context)
@@ -214,7 +213,7 @@ def study(request, sessionId):
     if session.owner is not None:
         check_obj_owner_(request, session)
     else:
-        if not request.COOKIES.get('owner', None):
+        if not request.COOKIES.get('session', None):
             raise PermissionDenied
     used_card = request.GET.get('card', None)
     try:
@@ -227,8 +226,6 @@ def study(request, sessionId):
         session.last_good = (request.GET.get('good') == 'True')
         session.save()
         return redirect('flashcards:study', sessionId=sessionId)
-    leave = study_control_leave_(request, session)
-    if leave: return leave
     study_control_repeat_(session)
     finish = study_control_finish_(request, session)
     if finish: return finish
@@ -236,6 +233,7 @@ def study(request, sessionId):
     percent = study_get_percent_(session)
     percent_text = percent if percent >= 0 else "Less than 0"
     context = {
+        'study': True,
         'card_front': card[0],
         'card_back': card[1],
         'session': session,

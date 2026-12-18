@@ -80,30 +80,8 @@
   }
 {% endblock %}
 
-{% block home %}
-  {% if not user.is_authenticated %}
-    <form action="{% url 'flashcards:study' session.name %}" method="post" class="link">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="index">
-      <button class="like-a">Home</button>
-    </form>
-  {% endif %}
-{% endblock %}
-
-{% block decks %}
-  <form action="{% url 'flashcards:study' session.name %}" method="post" class="link">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="decks">
-    <button class="like-a">Decks</button>
-  </form>
-{% endblock %}
-
 {% block back %}
-  <form action="{% url 'flashcards:study' session.name %}" method="post" class="link">
-    {% csrf_token %}
-    <input type="hidden" name="next" value="deck">
-    <button class="like-a">Back</button>
-  </form>
+  <a href="{% url 'flashcards:deck' deck.id %}">Back</a>
 {% endblock %}
 
 {% block content %}

@@ -231,8 +231,9 @@
             transform: rotate(135deg);
             -webkit-transform: rotate(135deg);
             margin-bottom: 3.5px;
+            margin-left: 5px;
     	    }
-    	    #links, #login-signup, #accounts {
+    	    #links, #ls-links, #acoount-controls {
     	      display: none;
     	    }
       	}
@@ -263,11 +264,15 @@
               </form>
             </div>
           </div>
+          <span id="arrow-left"></span>
         </div>
       {% else %}
         <div id="login-signup" class="right">
-          <a href="{% url 'users:login' %}" class="users">Log in</a>
-          <a href="{% url 'users:signup' %}?from=fc" class="users">Sign up</a>
+          <div id="ls-links">
+            <a href="{% url 'users:login' %}" class="users">Log in</a>
+            <a href="{% url 'users:signup' %}?from=fc" class="users">Sign up</a>
+          </div>
+          <span id="arrow-left"></span>
         </div>
       {% endif %}
     {% endblock %}
@@ -275,22 +280,36 @@
       <span class="nav-span">
         <img src="{% static 'images/flashcards.png' %}" id="logo" />
         <b>ViperCards</b>
-        <span id="arrow-left"></span>
       </span><span id="links" class="nav-span">
-        {% block home %}
-          {% if not user.is_authenticated %}
-            <a class="nav" href="{% url 'flashcards:index' %}">Home</a>
-          {% endif %}
-        {% endblock %}
-        {% block decks %}
-          <a class="nav" href="{% url 'flashcards:decks' %}">Decks</a>
-        {% endblock %}
+        {% if not user.is_authenticated %}
+          <a class="nav" href="{% url 'flashcards:index' %}">Home</a>
+        {% endif %}
+        <a class="nav" href="{% url 'flashcards:decks' %}">Decks</a>
         {% block back %}{% endblock %}
       </span>
     </div></nav>
     <div id="content">
       {% block content %}{% endblock %}
     </div>
+    {% comment %}
+    <div id="mobile-ctrl" class="right">
+      <ul>
+        <li>
+          {% block home %}
+            {% if not user.is_authenticated %}
+              <a class="nav" href="{% url 'flashcards:index' %}">Home</a>
+            {% endif %}
+          {% endblock %}
+        </li>
+        <li>
+          {% block decks %}
+            <a class="nav" href="{% url 'flashcards:decks' %}">Decks</a>
+          {% endblock %}
+        </li>
+        <li>{% block back %}{% endblock %}</li>
+      </ul>
+    </div>
+    {% endcomment %}
     <script nonce="{{ request.csp_nonce }}">
         {% block js %}{% endblock %}
         var acctShown = false;

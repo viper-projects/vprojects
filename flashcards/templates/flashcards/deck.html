@@ -4,7 +4,7 @@
 
 {% block css %}
     .study {
-        margin: 2em auto;
+        margin: 1em auto;
         display: block;
         width: fit-content;
         min-width: 100%;
@@ -35,11 +35,16 @@
     {% if empty %}
       <p>This deck is empty.</p>
     {% else %}
+      {% if resume %}
+        <a href="{% url 'flashcards:study' resume %}" class="study">
+          <button class="wide">Keep studying</button>
+        </a>        
+      {% endif %}
       <a href="{% url 'flashcards:deck' deck.id %}?study=study" class="study">
-        <button class="wide">Study now</button>
+        <button class="wide">New session</button>
       </a>
       <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True" class="study">
-        <button class="wide">Study now (reversed cards)</button>
+        <button class="wide">New session (reversed cards)</button>
       </a>
     {% endif %}
   </div>
