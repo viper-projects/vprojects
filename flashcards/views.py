@@ -298,13 +298,14 @@ def upload_csv(request, deck_id):
                 csv_file = list(csv.reader(csv_file))
                 for card in csv_file:
                     if len(card) == 2:
-                        if card[0] and card[1]: new_card = create_card_(
-                            front=card[0],
-                            back=card[1],
-                            deck=deck,
-                            deck_index=(len(deck.card_set.all()) + 1)
-                        )
-                        if new_card: new_card.save()
+                        if card[0] and card[1]: 
+                            new_card = create_card_(
+                                front=card[0],
+                                back=card[1],
+                                deck=deck,
+                                deck_index=(len(deck.card_set.all()) + 1)
+                            )
+                            new_card.save()
                     else:
                         errors = 'Invalid rows'
                 if not errors:
