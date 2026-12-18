@@ -53,7 +53,7 @@
         </a>        
       {% endif %}
       <form 
-        action="{% url 'flashcards:new_session' deck.id %}" 
+        action="{% url 'flashcards:new_session' deck.link %}" 
         method="post" 
         class="study"
       >
@@ -62,7 +62,7 @@
         <button name="submit" class="wide">New session</button>
       </form>
       <form 
-        action="{% url 'flashcards:new_session' deck.id %}" 
+        action="{% url 'flashcards:new_session' deck.link %}" 
         method="post" 
         class="study"
       >
@@ -80,14 +80,14 @@
       </a>
       {% endif %}
       {% if authenticated %}
-      <a href="{% url 'flashcards:newcard' deck.id %}" class="control-links">
+      <a href="{% url 'flashcards:newcard' deck.link %}" class="control-links">
         <button class="wide">Add cards</button>
       </a>
     </span><span class="flex">
-      <a href="{% url 'flashcards:rename' deck.id %}" class="control-links">
+      <a href="{% url 'flashcards:rename' deck.link %}" class="control-links">
         <button class="wide">Rename deck</button>
       </a>
-      <a href="{% url 'flashcards:deletedeck' deck.id %}" class="control-links">
+      <a href="{% url 'flashcards:deletedeck' deck.link %}" class="control-links">
         <button class="wide">Delete deck</button>
       </a>
       {% endif %}

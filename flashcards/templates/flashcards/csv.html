@@ -31,11 +31,11 @@
   }
 {% endblock %}
 
-{% block back %}<a href="{% url 'flashcards:newcard' deck.id %}">Back</a>{% endblock %}
+{% block back %}<a href="{% url 'flashcards:newcard' deck.link %}">Back</a>{% endblock %}
 
 {% block content %}
   <h1>Import CSV File</h1>
-  <form action="{% url 'flashcards:csv' deck.id %}" enctype="multipart/form-data" method="post">
+  <form action="{% url 'flashcards:csv' deck.link %}" enctype="multipart/form-data" method="post">
     {% csrf_token %}
     <p id="container">
       <label>

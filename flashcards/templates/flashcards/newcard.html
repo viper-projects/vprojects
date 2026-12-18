@@ -13,13 +13,13 @@
 
 {% block subtitle %}Deck: {{ deck }}{% endblock %}
 
-{% block action %}{% url 'flashcards:newcard' deck.id %}{% endblock %}
+{% block action %}{% url 'flashcards:newcard' deck.link %}{% endblock %}
 
 {% block other %}
   <a href="{% url 'flashcards:deck' deck.link %}" class="right">
     <button>Exit</button>
   </a>
-  <a href="{% url 'flashcards:csv' deck.id %}">
+  <a href="{% url 'flashcards:csv' deck.link %}">
     <button>Add cards from CSV file</button>
   </a>
   <p id="error-msg"></p>
@@ -35,7 +35,7 @@
       errorMsg.innerText = 'Checking for uniqueness...'
       console.log(encodeURIComponent(front.value));
       fetch(
-          `{% url 'flashcards:checkcard' deck.id %}?f=${front.value}`
+          `{% url 'flashcards:checkcard' deck.link %}?f=${front.value}`
       ).then(response => {
           console.log(response.body);
           return response.json();

@@ -213,25 +213,25 @@ def study(request, sessionId):
         context['card_back'] = card[0]
     return render(request, 'flashcards/study.html', context)
 
-def new_session(request, deck_id):
-    deck = get_object_or_404(Deck, id=deck_id)
+def new_session(request, link):
+    deck = get_object_or_404(Deck, link=link)
     if request.method == 'POST':
         form = SessionForm(data=request.POST)
         if form.is_valid():
             reverse = form.cleaned_data['reverse']
             if isinstance(request.user, CustomUser):
-                if reverse == 'True':
-                    session = start_session_(deck_id, request, request.user, True)
+                if reverse == 'true':
+                    session = start_session_(deck.id, request, request.user, True)
                 else:
-                    session = start_session_(deck_id, request, request.user)
+                    session = start_session_(deck.id, request, request.user)
                 response = redirect('flashcards:study', sessionId=session)
             else:
-                if reverse == 'True':
-                    session = start_session_(deck_id, request, reverse=True)
+                if reverse == 'true':
+                    session = start_session_(deck.id, request, reverse=True)
                 else:
-                    session = start_session_(deck_id, request)
+                    session = start_session_(deck.id, request)
                 response = redirect('flashcards:study', sessionId=session)
-                response.set_cookie(f'session_{deck_id}', session)
+                response.set_cookie(f'session_{deck.id}', session)
             return response
     return redirect('flashcards:deck', deck.link)
 
@@ -269,8 +269,8 @@ def newdeck(request):
     return render(request, 'flashcards/newdeck.html', context)
 
 @login_required
-def newcard(request, deck_id):
-    deck = get_object_or_404(Deck, id=deck_id)
+def newcard(request, link):
+    deck = get_object_or_404(Deck, link=link)
     check_obj_owner_(request, deck)
     if request.method != 'POST':
         form = CardForm()
@@ -281,7 +281,7 @@ def newcard(request, deck_id):
             new_card.deck = deck
             new_card.deck_index = len(deck.card_set.all()) + 1
             new_card.save()
-        return redirect('flashcards:newcard', deck_id=deck_id)
+        return redirect('flashcards:newcard', deck.link)
     context = {
         'form': form, 
         'deck': deck, 
@@ -292,8 +292,8 @@ def newcard(request, deck_id):
     return render(request, 'flashcards/newcard.html', context)
 
 @login_required
-def upload_csv(request, deck_id):
-    deck = get_object_or_404(Deck, id=deck_id)
+def upload_csv(request, link):
+    deck = get_object_or_404(Deck, link=link)
     check_obj_owner_(request, deck)
     errors = None
     if request.method != 'POST':
@@ -326,8 +326,8 @@ def upload_csv(request, deck_id):
     return render(request, 'flashcards/csv.html', context)
 
 @login_required
-def rename(request, deck_id):
-    deck = get_object_or_404(Deck, id=deck_id)
+def rename(request, link):
+    deck = get_object_or_404(Deck, link=link)
     check_obj_owner_(request, deck)
     if request.method != 'POST':
         form = DeckForm(instance=deck)
@@ -346,9 +346,9 @@ def rename(request, deck_id):
     return render(request, 'flashcards/rename.html', context)
 
 @login_required
-def editcard(request, deck_id, deck_index):
-    card = get_object_or_404(Card, deck_id=deck_id, deck_index=deck_index)
-    deck = card.deck
+def editcard(request, link, deck_index):
+    deck = get_object_or_404(Deck, link=link)
+    card = get_object_or_404(Card, deck_id=deck.id, deck_index=deck_index)
     my_decks = [
         (d, 'selected' if d == deck else '')
         for d in deck.owner.deck_set.all()
@@ -360,7 +360,7 @@ def editcard(request, deck_id, deck_index):
         form = CardForm(instance=card, data=request.POST)
         if form.is_valid():
             form.save()
-        return redirect('flashcards:cards', deck_id=deck.id)
+        return redirect('flashcards:cards', deck.link)
     context = {
         'form': form, 
         'card': card, 
@@ -373,8 +373,8 @@ def editcard(request, deck_id, deck_index):
     return render(request, 'flashcards/editcard.html', context)
 
 @login_required
-def deletedeck(request, deck_id):
-    deck = get_object_or_404(Deck, id=deck_id)
+def deletedeck(request, link):
+    deck = get_object_or_404(Deck, link=link)
     check_obj_owner_(request, deck)
     if request.method == 'POST':
         deck.delete()
@@ -383,28 +383,28 @@ def deletedeck(request, deck_id):
     return render(request, 'flashcards/deletedeck.html', context)
 
 @login_required
-def deletecard(request, deck_id, deck_index):
-    card = get_object_or_404(Card, deck_id=deck_id, deck_index=deck_index)
-    deck = card.deck
+def deletecard(request, link, deck_index):
+    deck = get_object_or_404(Deck, link=link)
+    card = get_object_or_404(Card, deck_id=deck.id, deck_index=deck_index)
     check_obj_owner_(request, deck)
     if request.method == 'POST':
         card.delete()
         for c in deck.card_set.order_by('deck_index')[card.deck_index:]:
             c.deck_index -= 1
         if deck.card_set.count() > 0:
-            return redirect('flashcards:cards', deck_id=deck.id)
+            return redirect('flashcards:cards', deck.link)
         else:
             return redirect('flashcards:deck', deck.link)
     context = {'card': card, 'deck': deck}
     return render(request, 'flashcards/deletecard.html', context)
 
 @login_required
-def check_card_front(request, deck_id):
-    deck = Deck.objects.get(id=deck_id)
+def check_card_front(request, link):
+    deck = Deck.objects.get(link=link)
     check_obj_owner_(request, deck)
     unique = True
     card_front = request.GET['f']
-    if Card.objects.filter(deck_id=deck_id, front=card_front).exists():
+    if Card.objects.filter(deck_id=deck.id, front=card_front).exists():
          unique = False
     return JsonResponse({
         'unique': unique

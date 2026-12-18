@@ -29,7 +29,7 @@ urlpatterns = [
 
     # Path to start a new session
     path(
-        'decks/<int:deck_id>/sessions/new/', 
+        'decks/<str:link>/sessions/new/', 
         views.new_session, 
         name='new_session'
     ),
@@ -47,34 +47,34 @@ urlpatterns = [
     path('decks/new/', views.newdeck, name='newdeck'),
     
     # Page to add new cards from a CSV file
-    path('decks/<int:deck_id>/cards/import/', views.upload_csv, name='csv'),
+    path('decks/<str:link>/cards/import/', views.upload_csv, name='csv'),
     
     # Page to add a new card
-    path('decks/<int:deck_id>/cards/new/', views.newcard, name='newcard'),
+    path('decks/<str:link>/cards/new/', views.newcard, name='newcard'),
     
     # Page to rename a deck
-    path('decks/<int:deck_id>/rename/', views.rename, name='rename'),
+    path('decks/<str:link>/rename/', views.rename, name='rename'),
     
     # Page to edit a card'
     path(
-        'decks/<int:deck_id>/cards/<int:deck_index>/edit/', 
+        'decks/<str:link>/cards/<int:deck_index>/edit/', 
         views.editcard, 
         name='editcard'
     ),
     
     # Page to delete a deck
-    path('decks/<int:deck_id>/delete/', views.deletedeck, name='deletedeck'),
+    path('decks/<str:link>/delete/', views.deletedeck, name='deletedeck'),
     
     # Page to delete a card
     path(
-        'decks/<int:deck_id>/cards/<int:deck_index>/delete/', 
+        'decks/<str:link>/cards/<int:deck_index>/delete/', 
         views.deletecard, 
         name='deletecard'
     ),
 
     # API: Path to check if a particular card's front value is unique
     path(
-        'api/decks/<int:deck_id>/checkcard', 
+        'api/decks/<str:link>/checkcard', 
         views.check_card_front, 
         name='checkcard'
     ),

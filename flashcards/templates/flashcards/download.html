@@ -6,9 +6,9 @@
   var checkbox = document.getElementById("add-anki-header");
   checkbox.addEventListener("click", function () {
       if (checkbox.checked) {
-          window.location.href = "{% url 'flashcards:export' deck.id %}?anki=True";
+          window.location.href = "{% url 'flashcards:export' deck.link %}?anki=True";
       } else {
-          window.location.href = "{% url 'flashcards:export' deck.id %}";
+          window.location.href = "{% url 'flashcards:export' deck.link %}";
       };
   });
 {% endblock %}
