@@ -3,7 +3,7 @@ from django.urls import reverse
 from .models import Deck, Card, Session
 from users.models import CustomUser
 from secrets import choice
-from .forms import DeckForm, CardForm, CSVForm
+from .forms import DeckForm, CardForm, CSVForm, SessionForm, StudyForm
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -136,21 +136,6 @@ def deck(request, deck_id, share_link=None):
     user = request.user
     if not deck.public and not get_permissions_(request, deck):
         raise PermissionDenied
-    if request.GET.get('study', 'none') == 'study':
-        if isinstance(request.user, CustomUser):
-            if request.GET.get('reverse', 'False') == 'True':
-                session = start_session_(deck_id, request, request.user, True)
-            else:
-                session = start_session_(deck_id, request, request.user)
-            response = redirect('flashcards:study', sessionId=session)
-        else:
-            if request.GET.get('reverse', 'False') == 'True':
-                session = start_session_(deck_id, request, reverse=True)
-            else:
-                session = start_session_(deck_id, request)
-            response = redirect('flashcards:study', sessionId=session)
-            response.set_cookie('session', session)
-        return response
     context = {'deck': deck}
     if not Card.objects.filter(deck_id=deck_id):
         context['empty'] = True
@@ -164,7 +149,6 @@ def deck(request, deck_id, share_link=None):
         else:
             context['resume'] = session.name
     else:
-        print(request.COOKIES)
         if session_id := request.COOKIES.get('session', None):
             if Session.objects.filter(name=session_id).exists():
                 context['resume'] = session_id
@@ -215,17 +199,6 @@ def study(request, sessionId):
     else:
         if not request.COOKIES.get('session', None):
             raise PermissionDenied
-    used_card = request.GET.get('card', None)
-    try:
-        used_card = int(used_card)
-    except TypeError:
-        pass
-    if used_card or used_card == 0:
-        session.last_index = used_card
-        session.last_card = session.cards[used_card]
-        session.last_good = (request.GET.get('good') == 'True')
-        session.save()
-        return redirect('flashcards:study', sessionId=sessionId)
     study_control_repeat_(session)
     finish = study_control_finish_(request, session)
     if finish: return finish
@@ -248,6 +221,42 @@ def study(request, sessionId):
         context['card_back'] = card[0]
     return render(request, 'flashcards/study.html', context)
 
+def new_session(request, deck_id):
+    deck = get_object_or_404(Deck, id=deck_id)
+    if request.method == 'POST':
+        form = SessionForm(data=request.POST)
+        if form.is_valid():
+            reverse = form.cleaned_data['reverse']
+            if isinstance(request.user, CustomUser):
+                if reverse == 'true':
+                    session = start_session_(deck_id, request, request.user, True)
+                else:
+                    session = start_session_(deck_id, request, request.user)
+                response = redirect('flashcards:study', sessionId=session)
+            else:
+                if reverse == 'true':
+                    session = start_session_(deck_id, request, reverse=True)
+                else:
+                    session = start_session_(deck_id, request)
+                response = redirect('flashcards:study', sessionId=session)
+                response.set_cookie('session', session)
+            return response
+    return redirect('flashcards:deck', deck_id=deck_id)
+
+def study_card(request, sessionId):
+    session = get_object_or_404(Session, name=sessionId)
+    if request.method == 'POST':
+        form = StudyForm(data=request.POST)
+        if form.is_valid():
+            good = form.cleaned_data['good']
+            used_card = int(form.cleaned_data['card'])
+            if used_card or used_card == 0:
+                session.last_index = used_card
+                session.last_card = session.cards[used_card]
+                session.last_good = (good == 'true')
+                session.save()
+    return redirect('flashcards:study', sessionId=sessionId)
+
 @login_required
 def newdeck(request):
     if request.method != 'POST':
@@ -259,7 +268,12 @@ def newdeck(request):
             new_deck.owner = request.user
             new_deck.save()
         return redirect('flashcards:deck', deck_id=new_deck.id)
-    context = {'form': form, 'submit_text': 'Add', 'title': 'Add a new deck', 'focus': 'id_name'}
+    context = {
+        'form': form, 
+        'submit_text': 'Add', 
+        'title': 'Add a new deck', 
+        'focus': 'id_name'
+    }
     return render(request, 'flashcards/newdeck.html', context)
 
 @login_required
@@ -276,7 +290,13 @@ def newcard(request, deck_id):
             new_card.deck_index = len(deck.card_set.all()) + 1
             new_card.save()
         return redirect('flashcards:newcard', deck_id=deck_id)
-    context = {'form': form, 'deck': deck, 'title': f'Add a new card', 'submit_text': 'Add', 'focus': 'id_front'}
+    context = {
+        'form': form, 
+        'deck': deck, 
+        'title': f'Add a new card', 
+        'submit_text': 'Add', 
+        'focus': 'id_front'
+    }
     return render(request, 'flashcards/newcard.html', context)
 
 @login_required
@@ -324,7 +344,13 @@ def rename(request, deck_id):
         if form.is_valid():
             form.save()
         return redirect('flashcards:deck', deck_id=deck_id)
-    context = {'form': form, 'deck': deck, 'title': 'Rename deck', 'submit_text': 'Rename', 'focus': 'id_name'}
+    context = {
+        'form': form, 
+        'deck': deck, 
+        'title': 'Rename deck', 
+        'submit_text': 'Rename', 
+        'focus': 'id_name'
+    }
     return render(request, 'flashcards/rename.html', context)
 
 @login_required
@@ -343,7 +369,15 @@ def editcard(request, deck_id, deck_index):
         if form.is_valid():
             form.save()
         return redirect('flashcards:cards', deck_id=deck.id)
-    context = {'form': form, 'card': card, 'deck': deck, 'my_decks': my_decks, 'title': 'Edit card', 'submit_text': 'Done', 'focus': 'id_front'}
+    context = {
+        'form': form, 
+        'card': card, 
+        'deck': deck, 
+        'my_decks': my_decks, 
+        'title': 'Edit card', 
+        'submit_text': 'Done', 
+        'focus': 'id_front'
+    }
     return render(request, 'flashcards/editcard.html', context)
 
 @login_required

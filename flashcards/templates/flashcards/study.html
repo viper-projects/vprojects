@@ -78,6 +78,9 @@
       margin: auto;
       font-size: 1em;
   }
+  #controls > form {
+      display: inline;
+  }
 {% endblock %}
 
 {% block back %}
@@ -85,15 +88,25 @@
 {% endblock %}
 
 {% block content %}
-  <h1>Studying {{ deck.name }}</h1>
+  <h1>Studying {{ deck }}</h1>
   {% if reverse %}<h3>(Reversed cards)</h3>{% endif %}
   <div id="cards">
     <button id="front" class="center visible"><p>{{ card_front }}</p></button>
     <button id="back" class="center hidden"><p>{{ card_back }}</p></button>
   </div>
   <div id="controls" class="center invisible">
-    <a href="{% url 'flashcards:study' session.name %}?good=True&card={{ card_number }}"><button>I remembered</button></a>
-    <a href="{% url 'flashcards:study' session.name %}?good=False&card={{ card_number }}" class="right"><button>I forgot</button></a>
+    <form action="{% url 'flashcards:process' session.name %}" method="post">
+      <input type="hidden" name="good" value="true" />
+      <input type="hidden" name="card" value="{{ card_number }}" />
+      {% csrf_token %}
+      <button name="submit">I remembered</button>
+    </form>
+    <form action="{% url 'flashcards:process' session.name %}" method="post">
+      <input type="hidden" name="good" value="false" />
+      <input type="hidden" name="card" value="{{ card_number }}" />
+      {% csrf_token %}
+      <button name="submit" class="right">I forgot</button>
+    </form>
   </div>
   <div id="progress">
     <p class="center">{{ percent_text }}% completed</p>

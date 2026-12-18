@@ -40,12 +40,24 @@
           <button class="wide">Keep studying</button>
         </a>        
       {% endif %}
-      <a href="{% url 'flashcards:deck' deck.id %}?study=study" class="study">
-        <button class="wide">New session</button>
-      </a>
-      <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True" class="study">
-        <button class="wide">New session (reversed cards)</button>
-      </a>
+      <form 
+        action="{% url 'flashcards:new_session' deck.id %}" 
+        method="post" 
+        class="study"
+      >
+        <input type="hidden" name="reverse" value="false" />
+        {% csrf_token %}
+        <button name="submit" class="wide">New session</button>
+      </form>
+      <form 
+        action="{% url 'flashcards:new_session' deck.id %}" 
+        method="post" 
+        class="study"
+      >
+        <input type="hidden" name="reverse" value="true" />
+        {% csrf_token %}
+        <button name="submit" class="wide">New session (reversed cards)</button>
+      </form>
     {% endif %}
   </div>
   <span class="flex">

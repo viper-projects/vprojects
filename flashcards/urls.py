@@ -22,9 +22,15 @@ urlpatterns = [
     
     # Page to show all the cards for a deck
     path('decks/<int:deck_id>/cards/', views.cards, name='cards'),
+
+    # Path to start a new session
+    path('decks/<int:deck_id>/sessions/new/', views.new_session, name='new_session'),
     
     # Page to study a deck
     path('study/<str:sessionId>/', views.study, name='study'),
+
+    # Path to process the results pf studying one card
+    path('study/<str:sessionId>/process/', views.study_card, name='process'),
     
     # Page to download a deck as CSV
     path('decks/<int:deck_id>/export/', views.export, name='export'),

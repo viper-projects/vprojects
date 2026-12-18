@@ -16,3 +16,10 @@ class CardForm(forms.ModelForm):
 
 class CSVForm(forms.Form):
     file = forms.FileField()
+
+class SessionForm(forms.Form):
+    reverse = forms.CharField(max_length=5)
+
+class StudyForm(forms.Form):
+    good = forms.CharField(max_length=5)
+    card = forms.CharField()

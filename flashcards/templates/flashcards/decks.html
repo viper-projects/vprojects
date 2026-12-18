@@ -25,8 +25,15 @@
         padding: 5px;
         margin: 0px;
     }
+    .study {
+        display: inline;
+    }
     .study-links {
         margin-left: 5px;
+        padding: 0px;
+    }
+    .study-links * {
+        margin-top: 7px;
     }
     .hide {
         visibility: hidden;
@@ -58,12 +65,24 @@
         </a>{% if deck.public %} (Public){% endif %}
         <span class="right hide study-links">
           {% if deck.card_set.all|length %}
-            <a href="{% url 'flashcards:deck' deck.id %}?study=study">
-              <button>New session</button>
-            </a>&nbsp;
-            <a 
-              href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True"
-            ><button>New session (reversed cards)</button></a>&nbsp;
+            <form 
+              action="{% url 'flashcards:new_session' deck.id %}" 
+              method="post" 
+              class="study"
+            >
+              <input type="hidden" name="reverse" value="false" />
+              {% csrf_token %}
+              <button name="submit">New session</button>
+            </form>
+            <form 
+              action="{% url 'flashcards:new_session' deck.id %}" 
+              method="post" 
+              class="study"
+            >
+              <input type="hidden" name="reverse" value="true" />
+              {% csrf_token %}
+              <button name="submit">New session (reversed cards)</button>
+            </form>
           {% else %}
             This deck is empty.
           {% endif %}
@@ -79,13 +98,25 @@
   {% for deck in public_decks %}
     <div id="deck">
       <a href="{% url 'flashcards:deck' deck.id %}">{{ deck }}</a>
-      <span class="right hide">
-        <a href="{% url 'flashcards:deck' deck.id %}?study=study">
-          <button>New session</button>
-        </a>&nbsp;
-        <a href="{% url 'flashcards:deck' deck.id %}?study=study&reverse=True">
-          <button>New session (reversed cards)</button>
-        </a>
+      <span class="right hide study-links">
+        <form 
+          action="{% url 'flashcards:new_session' deck.id %}" 
+          method="post" 
+          class="study"
+        >
+          <input type="hidden" name="reverse" value="false" />
+          {% csrf_token %}
+          <button name="submit">New session</button>
+        </form>
+        <form 
+          action="{% url 'flashcards:new_session' deck.id %}" 
+          method="post" 
+          class="study"
+        >
+          <input type="hidden" name="reverse" value="true" />
+          {% csrf_token %}
+          <button name="submit">New session (reversed cards)</button>
+        </form>
       </span>
     </div>
   {% empty %}
