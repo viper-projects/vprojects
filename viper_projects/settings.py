@@ -131,6 +131,8 @@ STATIC_ROOT = BASE_DIR / 'static/'
 # My settings
 LOGIN_URL = 'users:login'
 AUTH_USER_MODEL = 'users.CustomUser'
+LOGIN_REDIRECT_URL = 'main:index'
+LOGOUT_REDIRECT_URL = 'main:index'
 
 # Until our project has actually been deployed
 SECURE = False

@@ -39,7 +39,7 @@ def start_session_(deck_id, request, user=None, reverse=False):
         for session in Session.objects.filter(owner_id=user.id):
             session.delete()
     else:
-        name = request.COOKIES.get('session', None)
+        name = request.COOKIES.get(f'session_{deck_id}', None)
         if name: Session.objects.get(name=name).delete()
     new_session.save()
     return new_session.name
@@ -68,7 +68,9 @@ def study_control_repeat_(session):
 def study_control_finish_(request, session):
     if len(session.cards) == 0:
         session.delete()
-        return render(request, 'flashcards/completed.html')
+        response = render(request, 'flashcards/completed.html')
+        response.delete_cookie(f'session_{session.session_deck_id}')
+        return response
 
 def study_choose_card_(session):
     used_card = session.last_card
@@ -149,7 +151,7 @@ def deck(request, deck_id, share_link=None):
         else:
             context['resume'] = session.name
     else:
-        if session_id := request.COOKIES.get('session', None):
+        if session_id := request.COOKIES.get(f'session_{deck_id}', None):
             if Session.objects.filter(name=session_id).exists():
                 context['resume'] = session_id
     if share_link: context['share_link'] = share_link
@@ -197,7 +199,7 @@ def study(request, sessionId):
     if session.owner is not None:
         check_obj_owner_(request, session)
     else:
-        if not request.COOKIES.get('session', None):
+        if not request.COOKIES.get(f'session_{session.session_deck_id}', None):
             raise PermissionDenied
     study_control_repeat_(session)
     finish = study_control_finish_(request, session)
@@ -239,7 +241,7 @@ def new_session(request, deck_id):
                 else:
                     session = start_session_(deck_id, request)
                 response = redirect('flashcards:study', sessionId=session)
-                response.set_cookie('session', session)
+                response.set_cookie(f'session_{deck_id}', session)
             return response
     return redirect('flashcards:deck', deck_id=deck_id)
 
