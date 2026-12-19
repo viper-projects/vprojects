@@ -110,7 +110,7 @@
       <a href="{% url 'flashcards:deck' deck.id %}">{{ deck }}</a>
       <span class="right hide study-links">
         <form 
-          action="{% url 'flashcards:new_session' deck.id %}" 
+          action="{% url 'flashcards:new_session' deck.link %}" 
           method="post" 
           class="study"
         >
@@ -119,7 +119,7 @@
           <button name="submit">New session</button>
         </form>
         <form 
-          action="{% url 'flashcards:new_session' deck.id %}" 
+          action="{% url 'flashcards:new_session' deck.link %}" 
           method="post" 
           class="study"
         >
