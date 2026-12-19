@@ -76,7 +76,7 @@
         <span class="right hide study-links">
           {% if deck.card_set.all|length %}
             <form 
-              action="{% url 'flashcards:new_session' deck.id %}" 
+              action="{% url 'flashcards:new_session' deck.link %}" 
               method="post" 
               class="study"
             >
@@ -85,7 +85,7 @@
               <button name="submit">New session</button>
             </form>
             <form 
-              action="{% url 'flashcards:new_session' deck.id %}" 
+              action="{% url 'flashcards:new_session' deck.link %}" 
               method="post" 
               class="study"
             >
@@ -107,7 +107,7 @@
   {% endif %}
   {% for deck in public_decks %}
     <div id="deck">
-      <a href="{% url 'flashcards:deck' deck.id %}">{{ deck }}</a>
+      <a href="{% url 'flashcards:deck' deck.link %}">{{ deck }}</a>
       <span class="right hide study-links">
         <form 
           action="{% url 'flashcards:new_session' deck.link %}" 
